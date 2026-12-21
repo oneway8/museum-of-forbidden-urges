@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Museum of Forbidden Urges — Things You Always Wanted To Do, on GIWA</title>
+<meta name="description" content="Auction house meltdown, air horn at the opera, press every elevator button, cat vs wedding cake, microwave fish in the office. A forbidden-urges web game museum with optional GIWA Sepolia score recording.">
+<style>
+:root{--paper:#f6efdd;--paper2:#fffaf0;--ink:#191713;--red:#d92b20;--blue:#1746c8;--yellow:#ffc91f;
+--green:#0c7a4d;--brown:#7a4a21;--line:3px solid var(--ink);--shadow:6px 6px 0 var(--ink);--radius:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+background-image:radial-gradient(#00000014 1px,transparent 1.4px);background-size:22px 22px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1060px;margin:0 auto;padding:14px 14px 70px}
+.poster{border:var(--line);background:var(--yellow);box-shadow:var(--shadow);border-radius:var(--radius);padding:22px 18px 18px;position:relative;overflow:hidden}
+.poster::after{content:"FREE ENTRY · LEAVE YOUR CONSCIENCE AT THE DOOR";position:absolute;right:-70px;top:30px;transform:rotate(24deg);
+background:var(--red);color:#fff;font-weight:900;font-size:12px;padding:6px 70px;letter-spacing:.5px}
+.kicker{display:inline-block;background:var(--ink);color:var(--yellow);font-weight:900;padding:4px 10px;border-radius:999px;font-size:13px}
+h1{margin:10px 0 4px;font-size:clamp(36px,8.5vw,72px);line-height:.98;letter-spacing:-2px;font-weight:950}
+h1 .on{color:var(--red);-webkit-text-stroke:2px var(--ink)}
+.tagline{font-size:clamp(16px,3.6vw,22px);font-weight:800;margin:8px 0 2px}
+.sub{margin:4px 0 0;font-weight:600;opacity:.85;line-height:1.5}
+.stamps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.stamp{border:3px dashed #00000055;border-radius:10px;padding:7px 10px;font-weight:900;background:#ffffff66;font-size:14px}
+.stamp.got{border:3px solid var(--red);color:var(--red);transform:rotate(-3deg);background:#fff}
+.scorebar{margin-top:12px;font-weight:950;font-size:18px}
+.wallet{margin-top:18px;border:var(--line);background:var(--paper2);box-shadow:var(--shadow);border-radius:var(--radius);padding:16px}
+.wallet h2{margin:0 0 6px;font-size:22px}.wallet p{margin:5px 0;line-height:1.55}
+.warn{background:#ffe3df;border:2px solid var(--red);border-radius:10px;padding:9px 11px;font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.btn{border:var(--line);background:#fff;border-radius:12px;padding:12px 16px;font-weight:950;box-shadow:4px 4px 0 var(--ink);
+transition:transform .06s,box-shadow .06s;text-decoration:none;color:var(--ink);display:inline-block}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.primary{background:var(--red);color:#fff}.btn.blue{background:var(--blue);color:#fff}.btn.yellow{background:var(--yellow)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+#walletStatus{font-weight:800}
+nav.exhibits{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:18px 0}
+nav.exhibits a{border:var(--line);background:#fff;border-radius:12px;padding:12px;text-decoration:none;color:var(--ink);font-weight:950;box-shadow:4px 4px 0 var(--ink)}
+nav.exhibits a small{display:block;font-weight:700;opacity:.7;margin-top:3px}
+section.exhibit{border:var(--line);border-radius:var(--radius);background:var(--paper2);box-shadow:var(--shadow);padding:18px;margin:22px 0;overflow:hidden;position:relative}
+.ex-num{background:var(--ink);color:#fff;font-weight:950;border-radius:8px;padding:4px 9px}
+section.exhibit h2{margin:8px 0 4px;font-size:clamp(26px,6vw,40px);letter-spacing:-1px}
+.ex-desc{margin:0;font-weight:700;opacity:.85;line-height:1.5}
+.stage{margin-top:16px;border:var(--line);border-radius:12px;min-height:320px;position:relative;overflow:hidden}
+.hud{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:6px 11px;font-weight:900;font-size:14px}
+.meter{height:20px;border:var(--line);border-radius:999px;background:#fff;overflow:hidden;margin-top:8px}
+.meter>i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--red) 0 14px,#ff6b5e 14px 28px);transition:width .25s}
+.meter-label{font-weight:950;margin-top:12px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.result{display:none;margin-top:16px;border:3px solid var(--red);background:#fff;border-radius:12px;padding:14px;transform:rotate(-.5deg)}
+.result.show{display:block}.result h3{margin:0 0 8px;color:var(--red);font-size:24px}
+.result ul{margin:6px 0;padding-left:20px;line-height:1.7;font-weight:700}
+.bubble{position:absolute;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:6px 9px;font-weight:900;
+font-size:14px;max-width:48%;box-shadow:3px 3px 0 #00000033;animation:pop .18s ease-out;z-index:6}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.shake{animation:shake .32s}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-7px,3px) rotate(-.6deg)}45%{transform:translate(6px,-4px) rotate(.6deg)}70%{transform:translate(-4px,-2px)}}
+.particle{position:absolute;width:10px;height:10px;border-radius:2px;pointer-events:none;z-index:9;animation:fly .7s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+.person{width:60px;height:80px;border:3px solid var(--ink);border-radius:12px;background:#fff;position:relative;
+font-size:10.5px;font-weight:900;padding:36px 2px 2px;transition:transform .35s,opacity .35s;line-height:1.15}
+.person::before{content:"";position:absolute;left:50%;top:7px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#ffd9b3;border:2.5px solid var(--ink)}
+.person::after{content:"";position:absolute;left:50%;top:35px;width:30px;height:27px;margin-left:-15px;border-radius:10px 10px 4px 4px;background:var(--blue)}
+.person:nth-child(3n)::after{background:var(--red)}.person:nth-child(4n)::after{background:var(--green)}
+.person.down{transform:rotate(84deg) translateY(14px);opacity:.75;background:#ffe3df}
+.crowd{position:absolute;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px;z-index:3}
+.statue{width:96px;height:124px;font-size:12px;background:linear-gradient(#ffe98a,#d99a00)}
+.statue::before{border-radius:6px;background:#ffe98a}.statue::after{background:#b97e00;height:62px}
+.statue.down{transform:rotate(88deg) translateY(28px)}
+/* auction */
+#auctionStage{background:linear-gradient(#241a3d 0 36%,#3d2b63 36% 38%,#e9ddc2 38%)}
+.podium{position:absolute;left:50%;top:14px;transform:translateX(-50%);text-align:center;color:#fff;width:min(94%,580px);z-index:2}
+.podium .face{font-size:48px;line-height:1}
+.lot-card{margin:8px auto 0;background:#fff;color:var(--ink);border:var(--line);border-radius:12px;padding:12px;box-shadow:var(--shadow)}
+.lot-card b{font-size:clamp(18px,4.5vw,25px)}
+.bid-now{font-size:24px;font-weight:950;color:var(--red);margin-top:5px}
+/* opera */
+#operaStage{background:linear-gradient(#4a0d16 0 34%,#7d1622 34% 36%,#241611 36%)}
+.curtain{position:absolute;inset:0 0 auto;height:34%;background:repeating-linear-gradient(90deg,#6d101b 0 34px,#9c1c28 34px 68px)}
+.singer{position:absolute;left:50%;top:26px;transform:translateX(-50%);text-align:center;color:#fff;font-weight:950;z-index:2;width:min(94%,560px)}
+.singer .face{font-size:50px;line-height:1}
+.cue-text{display:inline-block;background:var(--yellow);color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px;margin-top:5px}
+.cue-text.hot{background:var(--red);color:#fff}
+.big-horn{display:flex;justify-content:center;margin-top:16px}
+.horn{width:min(72vw,330px);padding:26px 16px;border-radius:18px;border:4px solid var(--ink);background:var(--red);color:#fff;
+font-weight:950;font-size:clamp(24px,6vw,36px);box-shadow:6px 6px 0 var(--ink)}
+.horn.hit{animation:clash .22s}@keyframes clash{40%{transform:scale(.93) rotate(-2deg)}}
+.boss{display:none;text-align:center;color:#fff;padding:96px 12px 18px;position:relative;z-index:2}
+.boss.show{display:block}.boss .face{font-size:64px}.boss .boss-name{font-weight:950;font-size:25px;color:var(--yellow)}
+.hp{height:22px;border:3px solid #fff;border-radius:999px;overflow:hidden;background:#00000066;margin:10px auto;max-width:520px}
+.hp>i{display:block;height:100%;background:var(--red);width:100%;transition:width .2s}
+/* elevator */
+#elevStage{background:linear-gradient(#cfd8dc,#eceff1);padding:16px;min-height:0}
+.elev-doors{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.door{width:min(38vw,170px);height:140px;background:repeating-linear-gradient(90deg,#9fb3ba 0 18px,#b9c9cf 18px 36px);border:var(--line);border-radius:8px;transition:transform .5s}
+.door.open-l{transform:translateX(-46%)}.door.open-r{transform:translateX(46%)}
+.floors{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;max-width:520px;margin:0 auto}
+.floor{aspect-ratio:1;border:var(--line);border-radius:50%;background:#fff;font-weight:950;font-size:18px;box-shadow:3px 3px 0 var(--ink)}
+.floor.lit{background:var(--yellow);color:var(--red)}
+/* cake */
+#cakeStage{background:linear-gradient(#ffeef6 0 58%,#f7d9e8 58%);padding:16px}
+.cake-wrap{text-align:center;position:relative}
+.cat{font-size:58px;display:inline-block;transition:transform .25s}
+.cat.swipe{animation:swipe .35s}@keyframes swipe{40%{transform:translateX(34px) rotate(8deg) scale(1.12)}}
+.cake{margin:4px auto 0;width:min(80vw,380px)}
+.layer{margin:0 auto;border:var(--line);border-radius:12px;background:#fff;font-weight:950;padding:10px 6px;position:relative}
+.layer.l1{width:52%;background:#ffd7ea}.layer.l2{width:74%;background:#fff0f7}.layer.l3{width:100%;background:#ffe3f0}
+.layer.collapsed{transform:rotate(-4deg) translateY(8px);background:#f3c6da}
+.targets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.target{border:3px solid var(--ink);background:#fff;border-radius:12px;padding:10px 9px;font-weight:900;font-size:14px;box-shadow:3px 3px 0 var(--ink);transition:transform .3s,opacity .3s}
+.target.down{transform:rotate(78deg) translateY(10px);opacity:.55;background:#ffe3df;text-decoration:line-through}
+/* microwave */
+#microStage{background:linear-gradient(#dfe7ee 0 62%,#b9c6d2 62%);padding:16px}
+.office{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.microwave{width:min(78vw,340px);border:4px solid var(--ink);border-radius:16px;background:#39424c;padding:14px;box-shadow:var(--shadow)}
+.micro-door{height:170px;border:3px solid #111;border-radius:10px;background:radial-gradient(circle at 50% 55%,#ffd76a,#8a5a1d 55%,#3a2a12);
+display:flex;align-items:center;justify-content:center;font-size:64px;position:relative;overflow:hidden}
+.micro-door.heating{animation:hum .18s infinite alternate}
+@keyframes hum{from{transform:translateX(-1px)}to{transform:translateX(1px)}}
+.micro-display{margin-top:10px;background:#0c1a12;color:#52ff8a;font-family:ui-monospace,monospace;font-weight:900;
+font-size:30px;text-align:center;border-radius:8px;padding:6px;letter-spacing:3px}
+.smell{font-size:30px;text-align:center;min-height:40px;letter-spacing:4px}
+.floors-list{min-width:min(78vw,280px);flex:1;max-width:380px}
+.floor-row{border:2.5px solid var(--ink);background:#fff;border-radius:10px;padding:9px 11px;margin-bottom:8px;font-weight:900;display:flex;justify-content:space-between;gap:8px}
+.floor-row.evacuated{background:#ffe3df;color:var(--red)}
+.share{border:var(--line);background:var(--ink);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:22px}
+.share h2{margin:0 0 8px;color:var(--yellow)}
+.share pre{white-space:pre-wrap;background:#ffffff14;border:2px dashed #ffffff66;border-radius:10px;padding:12px;font-family:inherit;font-weight:700;line-height:1.6}
+footer{margin-top:26px;font-weight:700;line-height:1.7;opacity:.85}
+@media (max-width:560px){.person{width:52px;height:72px}.poster::after{display:none}.stage{min-height:300px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="poster">
+  <span class="kicker">MUSEUM OF FORBIDDEN URGES · GIWA SEPOLIA</span>
+  <h1>Things You<br>Always Wanted<br>To <span class="on">Do</span></h1>
+  <p class="tagline">Completely pointless. Deeply satisfying. Do them here, not in real life.</p>
+  <p class="sub">Rig an auction, honk through the opera, light up every elevator floor, let the cat loose on the wedding cake, and microwave fish until the whole office evacuates.</p>
+  <div class="stamps" id="stamps" aria-label="Exhibit stamps"></div>
+  <div class="scorebar">Total chaos score <span id="totalScore">0</span> · Stamps <span id="stampCount">0</span>/5</div>
+</header>
+
+<div class="wallet" id="walletBox">
+  <h2>Connect GIWA (optional)</h2>
+  <p>Everything is playable without a wallet. Connect one to record your result on the <b>GIWA Sepolia testnet</b> (chain ID 91342).</p>
+  <p class="warn">Testnet only — this is not real money. Recording sends a 0 ETH transaction to yourself with your score in the data field. You sign in your own wallet. Never enter a seed phrase or private key anywhere.</p>
+  <div class="row">
+    <button class="btn primary" id="connectBtn" type="button">Connect wallet &amp; switch to GIWA</button>
+    <a class="btn yellow" href="https://faucet.giwa.io" target="_blank" rel="noopener">Get test ETH (faucet)</a>
+    <button class="btn blue" id="recordBtn" type="button" disabled>Record result on GIWA</button>
+  </div>
+  <p id="walletStatus">Not connected — you can just play.</p>
+  <p class="mono" id="txStatus"></p>
+</div>
+
+<nav class="exhibits" aria-label="Exhibits">
+  <a href="#auction">1. SOLD! Auction Meltdown<small>Gavel. Ego. Riot.</small></a>
+  <a href="#opera">2. Air Horn at the Opera<small>Honk through the aria</small></a>
+  <a href="#elevator">3. Every Elevator Button<small>Press them all &amp; run</small></a>
+  <a href="#cake">4. Cat vs. Wedding Cake<small>One cat. Zero mercy.</small></a>
+  <a href="#microwave">5. Microwave Fish<small>Evacuate the office</small></a>
+</nav>
+
+<!-- 1 AUCTION -->
+<section class="exhibit" id="auction">
+  <span class="ex-num">EXHIBIT 1</span><h2>SOLD! Auction House Meltdown</h2>
+  <p class="ex-desc">You are the auctioneer. The lots are garbage, the bidders are rich, and your gavel has no brakes. Pump the price, slam SOLD!, and when the room riots — well, you started it.</p>
+  <div class="stage" id="auctionStage">
+    <div class="podium"><div class="face" aria-hidden="true">🎩</div>
+      <div class="lot-card"><div>Now selling</div><b id="lotText">Preparing the lots…</b>
+      <div class="bid-now" id="bidText">$0</div></div></div>
+    <div class="crowd" id="bidders" aria-label="Bidders"></div>
+  </div>
+  <div class="meter-label">Bidder riot meter <span id="riotVal">0</span>%</div>
+  <div class="meter"><i id="riotBar"></i></div>
+  <div class="hud"><span class="pill">Lots sold <b id="soldCount">0</b></span>
+  <span class="pill">Total hammer price <b id="totalHammer">$0</b></span>
+  <span class="pill">Knocked down <b id="aKnock">0</b></span>
+  <span class="pill" id="auctionPhase">Phase: Bidding war</span></div>
+  <div class="controls" id="auctionControls">
+    <button class="btn" data-auction="raise" type="button">Raise Bid</button>
+    <button class="btn" data-auction="million" type="button">+$1M (why not)</button>
+    <button class="btn primary" data-auction="sold" type="button">SOLD! 🔨</button>
+    <button class="btn" data-auction="throw" type="button">Throw Gavel</button>
+    <button class="btn yellow" id="auctionReset" type="button">New auction</button>
+  </div>
+  <p>Keys: <b>R</b> raise · <b>M</b> +$1M · <b>Enter</b> SOLD! · <b>T</b> throw gavel. Fill the riot meter (or sell 5 lots) and the room goes feral: tap bidders to knock them down, then topple the founder's golden statue with 5 hits.</p>
+  <div class="result" id="auctionResult"></div>
+</section>
+
+<!-- 2 OPERA -->
+<section class="exhibit" id="opera">
+  <span class="ex-num">EXHIBIT 2</span><h2>Air Horn at the Opera</h2>
+  <p class="ex-desc">Front row. Dead silence. The soprano is about to hit the note of her life. Your air horn is fully charged. You know what to do.</p>
+  <div class="stage" id="operaStage">
+    <div class="curtain"></div>
+    <div class="singer" id="singerBox"><div class="face" aria-hidden="true">🎤</div>
+      <div><span class="cue-text" id="cueText">The aria begins… wait for the high note</span></div></div>
+    <div class="crowd" id="audience" aria-label="Audience and ushers"></div>
+    <div class="boss" id="sopranoBox"><div class="face" aria-hidden="true">👑🎤</div>
+      <div class="boss-name">FINAL BOSS: THE SOPRANO</div>
+      <div class="hp"><i id="bossHp"></i></div>
+      <div>Honk to fight back! Her high notes shake the hall. HP <b id="bossHpText">100</b></div></div>
+  </div>
+  <div class="big-horn"><button class="horn" id="hornBtn" type="button">📯 HONK!</button></div>
+  <div class="meter-label">Audience fury <span id="furyVal">0</span>%</div>
+  <div class="meter"><i id="furyBar"></i></div>
+  <div class="hud"><span class="pill">Honks <b id="honkCount">0</b></span>
+  <span class="pill">Perfect interruptions <b id="cueHit">0</b></span>
+  <span class="pill">Knocked down <b id="oKnock">0</b></span>
+  <span class="pill" id="operaPhase">Phase: The aria</span></div>
+  <div class="controls"><button class="btn yellow" id="operaReset" type="button">New performance</button></div>
+  <p>Key: <b>Space</b> to honk. Honk during the glowing high-note cue for a perfect interruption. Fill the fury meter and ushers charge in — tap them down, then face the Soprano.</p>
+  <div class="result" id="operaResult"></div>
+</section>
+
+<!-- 3 ELEVATOR -->
+<section class="exhibit" id="elevator">
+  <span class="ex-num">EXHIBIT 3</span><h2>Press Every Elevator Button &amp; Run</h2>
+  <p class="ex-desc">The childhood dream: light up floors 1 to 20 and vanish before anyone gets in. Fifteen seconds. A resident is coming. Go.</p>
+  <div class="stage" id="elevStage">
+    <div class="elev-doors"><div class="door" id="doorL"></div><div class="door" id="doorR"></div></div>
+    <div class="floors" id="floors"></div>
+  </div>
+  <div class="hud"><span class="pill">Time left <b id="elevTime">15.0</b>s</span>
+  <span class="pill">Lit <b id="elevLit">0</b>/20 floors</span>
+  <span class="pill">Combo <b id="elevCombo">0</b></span>
+  <span class="pill">Resident approaching <b id="elevDanger">0</b>%</span></div>
+  <div class="controls"><button class="btn primary" id="elevStart" type="button">Start — and run!</button>
+  <button class="btn yellow" id="elevReset" type="button">Reset</button></div>
+  <div class="result" id="elevResult"></div>
+</section>
+
+<!-- 4 CAKE -->
+<section class="exhibit" id="cake">
+  <span class="ex-num">EXHIBIT 4</span><h2>Cat vs. The Wedding Cake</h2>
+  <p class="ex-desc">Three tiers. Four hundred guests. One unsupervised cat. Swipe every flower, cherry, champagne glass and the cake topper off the table before the guests catch you.</p>
+  <div class="stage" id="cakeStage">
+    <div class="cake-wrap"><div class="cat" id="cat" aria-hidden="true">🐈</div>
+      <div class="cake" id="cakeTiers">
+        <div class="layer l1">👰🤵 top tier</div><div class="layer l2">strawberry middle</div><div class="layer l3">the big expensive bottom</div>
+      </div>
+      <div class="targets" id="cakeTargets"></div>
+    </div>
+  </div>
+  <div class="meter-label">Guest outrage <span id="outrageVal">0</span>%</div>
+  <div class="meter"><i id="outrageBar"></i></div>
+  <div class="hud"><span class="pill">Wrecked <b id="cakeCount">0</b>/18</span>
+  <span class="pill">Chaos score <b id="cakeChaos">0</b></span>
+  <span class="pill" id="cakePhase">Phase: Stealth cat</span></div>
+  <div class="controls"><button class="btn yellow" id="cakeReset" type="button">New wedding</button></div>
+  <p>Tap decorations to swipe them off. Fast combos make the guests angrier. Wreck all 18, then tap the cake itself 5 times for the grand collapse.</p>
+  <div class="result" id="cakeResult"></div>
+</section>
+
+<!-- 5 MICROWAVE -->
+<section class="exhibit" id="microwave">
+  <span class="ex-num">EXHIBIT 5</span><h2>Microwave Fish in the Office</h2>
+  <p class="ex-desc">Leftover mackerel. Shared kitchen. Zero remorse. Keep adding 30 seconds and watch the smell evacuate the building floor by floor — until the boss comes down personally.</p>
+  <div class="stage" id="microStage">
+    <div class="office">
+      <div><div class="microwave"><div class="micro-door" id="microDoor">🐟</div>
+        <div class="micro-display" id="microDisplay">00:00</div></div>
+        <div class="smell" id="smellCloud" aria-hidden="true"></div></div>
+      <div class="floors-list" id="officeFloors"></div>
+    </div>
+  </div>
+  <div class="meter-label">Smell saturation <span id="smellVal">0</span>%</div>
+  <div class="meter"><i id="smellBar"></i></div>
+  <div class="hud"><span class="pill">Total heated <b id="heatedTotal">0</b>s</span>
+  <span class="pill">Coworkers evacuated <b id="evacCount">0</b></span>
+  <span class="pill">Floors cleared <b id="floorsCleared">0</b>/5</span>
+  <span class="pill" id="microPhase">Phase: Lunch break</span></div>
+  <div class="controls" id="microControls">
+    <button class="btn primary" id="microAdd" type="button">+30s &amp; START</button>
+    <button class="btn" id="microDoorBtn" type="button">Open the door (smell blast)</button>
+    <button class="btn yellow" id="microReset" type="button">Air out the office</button>
+  </div>
+  <p>Each cycle heats for 30 game-seconds. Opening the door mid-cycle releases a smell blast. At 100% saturation the boss arrives — finish him with heat and blasts.</p>
+  <div class="result" id="microResult"></div>
+</section>
+
+<div class="share" id="shareBox">
+  <h2>Your Forbidden-Urges Result Card</h2>
+  <pre id="shareText">No results yet. Finish any exhibit and your bragging text appears here.</pre>
+  <div class="row"><button class="btn yellow" id="copyBtn" type="button">Copy bragging text</button>
+  <button class="btn" id="recordBtn2" type="button">Record this on GIWA</button></div>
+  <p id="copyStatus"></p>
+</div>
+
+<footer>
+  <p><b>Museum of Forbidden Urges</b> — an original parody web game. All text, art and code are original. Please do not do any of this at a real auction, opera, wedding, elevator, or office kitchen.</p>
+  <p>GIWA Sepolia is a testnet: records and tokens there have no real-world value. Wallet connection is optional and signing only ever happens in your own wallet.</p>
+</footer>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+function vibrate(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+/* ---- sound: WebAudio synthesis only, no audio files ---- */
+let AC=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(freq,dur,type,gain,slideTo){const ac=audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||"sine";o.frequency.value=freq;if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,ac.currentTime+dur);
+  g.gain.setValueAtTime(gain||.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);
+  o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}
+function noise(dur,gain,filterFreq){const ac=audio();if(!ac)return;const len=Math.floor(ac.sampleRate*dur),
+  buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=ac.createBufferSource();src.buffer=buf;const f=ac.createBiquadFilter();
+  f.type="highpass";f.frequency.value=filterFreq||3000;const g=ac.createGain();g.gain.value=gain||.3;
+  src.connect(f).connect(g).connect(ac.destination);src.start()}
+const sKnock=()=>{tone(160,.12,"sine",.5,60);noise(.05,.16,800)};
+const sHorn=()=>{[466,587,698].forEach(f=>tone(f,.55,"sawtooth",.14));noise(.12,.08,1200)};
+const sPop=()=>tone(520,.09,"sine",.2,980);
+const sFall=()=>tone(300,.28,"sawtooth",.1,70);
+const sMeow=()=>tone(720,.28,"sawtooth",.08,420);
+const sBeep=()=>tone(1560,.14,"square",.1);
+const sHum=()=>tone(110,.5,"sawtooth",.05);
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.22,"triangle",.22),i*110));
+/* ---- fx ---- */
+function shake(el){if(reduced||!el)return;el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}
+function burst(stage,x,y,n){if(reduced)return;const colors=["#d92b20","#ffc91f","#1746c8","#0c7a4d"];
+  for(let i=0;i<(n||14);i++){const p=document.createElement("div");p.className="particle";
+    p.style.left=x+"px";p.style.top=y+"px";p.style.background=pick(colors);
+    p.style.setProperty("--dx",rand(-130,130)+"px");p.style.setProperty("--dy",rand(-130,60)+"px");
+    stage.appendChild(p);setTimeout(()=>p.remove(),750)}}
+function bubble(stage,text){const b=document.createElement("div");b.className="bubble";b.textContent=text;
+  b.style.left=rand(4,56)+"%";b.style.top=rand(5,50)+"%";stage.appendChild(b);setTimeout(()=>b.remove(),2200)}
+/* ---- global score / stamps / share ---- */
+const EXHIBITS=[["auction","🔨 Auction"],["opera","📯 Air Horn"],["elevator","🛗 Elevator"],["cake","🐈 Cake"],["microwave","🐟 Fish"]];
+const state={score:0,stamps:new Set(),results:{}};
+$("#stamps").innerHTML=EXHIBITS.map(([id,label])=>`<span class="stamp" id="stamp-${id}">${label}</span>`).join("");
+function addScore(n){state.score+=n;$("#totalScore").textContent=state.score;updateShare()}
+function complete(id,score,summary){if(!state.stamps.has(id)){state.stamps.add(id);
+    $("#stamp-"+id).classList.add("got");$("#stampCount").textContent=state.stamps.size}
+  state.results[id]=summary;addScore(score);sWin();vibrate([60,40,120])}
+function shareText(){const lines=EXHIBITS.filter(([id])=>state.results[id]).map(([id,label])=>`${label}: ${state.results[id]}`);
+  if(!lines.length)return "No results yet. Finish any exhibit and your bragging text appears here.";
+  return `🏛️ Museum of Forbidden Urges (on GIWA)\nChaos score ${state.score} · Stamps ${state.stamps.size}/5\n${lines.join("\n")}\nThings I always wanted to do — done, harmlessly.`}
+function updateShare(){$("#shareText").textContent=shareText()}
+$("#copyBtn").addEventListener("click",async()=>{const t=shareText();
+  try{await navigator.clipboard.writeText(t);$("#copyStatus").textContent="Copied! Paste it anywhere."}
+  catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
+    document.execCommand("copy");ta.remove();$("#copyStatus").textContent="Copied!"}});
+/* ================= 1. AUCTION ================= */
+const LOTS=["A pair of invisible socks (left one missing)","A haunted toaster (whispers at 3 a.m.)",
+"The CEO's chair (still warm)","One (1) cloud, slightly used","A red carpet that judges your shoes",
+"The last parking spot on Earth","A trophy for 'World's Okayest Employee'","An umbrella that only opens indoors",
+"A signed photo of nobody in particular","The office fridge's forbidden shelf","A ladder to nowhere, mint condition",
+"A jar of applause from a cancelled show"];
+const BIDDERS=["Billionaire","Heiress","Crypto Bro","Art Dealer","Mysterious Phone Bidder","Rival Auctioneer","Countess","Tech CEO","Collector","Man in a Trench Coat"];
+const A={bid:0,riot:0,sold:0,total:0,knocked:0,phase:"bidding",lotIdx:0,statueHits:0,done:false,best:"—"};
+function newLot(){A.bid=Math.round(rand(2,40))*1000;A.lotIdx=Math.floor(Math.random()*LOTS.length);
+  $("#lotText").textContent=LOTS[A.lotIdx];auctionHud()}
+function auctionHud(){$("#bidText").textContent=money(A.bid);
+  $("#riotVal").textContent=Math.round(A.riot);$("#riotBar").style.width=clamp(A.riot,0,100)+"%";
+  $("#soldCount").textContent=A.sold;$("#totalHammer").textContent=money(A.total);$("#aKnock").textContent=A.knocked}
+function buildBidders(){const c=$("#bidders");c.innerHTML="";
+  BIDDERS.forEach(role=>{const b=document.createElement("button");b.type="button";b.className="person";b.textContent=role;
+    b.setAttribute("aria-label","Knock down "+role);
+    b.addEventListener("click",e=>{if(A.phase!=="chaos"||b.classList.contains("down"))return;
+      b.classList.add("down");A.knocked++;sKnock();sFall();vibrate(50);shake($("#auctionStage"));
+      const r=$("#auctionStage").getBoundingClientRect();burst($("#auctionStage"),e.clientX-r.left,e.clientY-r.top,10);
+      bubble($("#auctionStage"),pick(["My paddle!","Security!","I demand a refund!","Worth it!"]));auctionHud();
+      if(A.knocked>=BIDDERS.length)spawnFounder()});c.appendChild(b)})}
+function spawnFounder(){if($("#founderBtn"))return;$("#auctionPhase").textContent="Phase: The founder's statue";
+  bubble($("#auctionStage"),"Last lot: the founder's golden statue. Topple it — 5 hits!");
+  const b=document.createElement("button");b.type="button";b.className="person statue";b.id="founderBtn";
+  b.textContent="Golden Founder Statue";
+  b.addEventListener("click",e=>{if(b.classList.contains("down"))return;A.statueHits++;sKnock();vibrate(70);shake($("#auctionStage"));
+    const r=$("#auctionStage").getBoundingClientRect();burst($("#auctionStage"),e.clientX-r.left,e.clientY-r.top,16);
+    b.style.transform=`rotate(${A.statueHits*9}deg)`;
+    if(A.statueHits>=5){b.classList.add("down");finishAuction()}});
+  $("#bidders").appendChild(b)}
+function startRiot(){if(A.phase!=="bidding")return;A.phase="chaos";
+  $("#auctionPhase").textContent="Phase: RIOT! Tap the bidders down";
+  $$("#auctionControls [data-auction]").forEach(b=>b.disabled=true);
+  bubble($("#auctionStage"),"The room has lost it! Gavel diplomacy begins!");sHorn();vibrate([100,50,100]);shake($("#auctionStage"))}
+function auctionAction(a){if(A.phase!=="bidding")return;audio();
+  if(a==="raise"){A.bid+=Math.round(rand(5,90))*1000;A.riot+=6;sPop();
+    bubble($("#auctionStage"),pick(["Going once…","Do I hear more?","The paddle war intensifies!"]))}
+  if(a==="million"){A.bid+=1000000;A.riot+=15;sPop();shake($("#auctionStage"));
+    bubble($("#auctionStage"),pick(["A MILLION?! For THAT?","The heiress fainted!","Accounting is crying!"]))}
+  if(a==="throw"){A.riot+=18;sKnock();vibrate(60);shake($("#auctionStage"));
+    bubble($("#auctionStage"),pick(["You threw the gavel!","Direct hit on a paddle!","That's not in the catalog!"]))}
+  if(a==="sold"){sKnock();setTimeout(sKnock,140);setTimeout(sKnock,280);vibrate([50,40,50]);
+    A.sold++;A.total+=A.bid;
+    if(A.bid>=1000000)A.best=`${LOTS[A.lotIdx]} for ${money(A.bid)}`;
+    else if(A.best==="—")A.best=`${LOTS[A.lotIdx]} for ${money(A.bid)}`;
+    A.riot+=A.bid>=1000000?20:8;
+    bubble($("#auctionStage"),"SOLD for "+money(A.bid)+"!");
+    auctionHud();
+    if(A.riot>=100||A.sold>=5){setTimeout(startRiot,650);return}
+    setTimeout(newLot,500);return}
+  auctionHud();
+  if(A.riot>=100)setTimeout(startRiot,500)}
+$$("#auctionControls [data-auction]").forEach(b=>b.addEventListener("click",()=>auctionAction(b.dataset.auction)));
+function finishAuction(){if(A.done)return;A.done=true;A.phase="done";$("#auctionPhase").textContent="Phase: Auction house closed (by force)";
+  const score=300+A.sold*60+A.knocked*30;
+  const summary=`sold ${A.sold} lots for ${money(A.total)}, knocked down ${A.knocked} bidders + the founder statue`;
+  const r=$("#auctionResult");r.className="result show";
+  r.innerHTML=`<h3>🔨 SOLD! And then some.</h3><ul><li>Lots sold: ${A.sold} · Total hammer price: ${money(A.total)}</li><li>Bidders knocked down: ${A.knocked} + 1 golden founder</li><li>Most absurd sale: ${A.best}</li><li>Score earned: ${score}</li></ul>`;
+  complete("auction",score,summary)}
+$("#auctionReset").addEventListener("click",()=>{Object.assign(A,{bid:0,riot:0,sold:0,total:0,knocked:0,phase:"bidding",statueHits:0,done:false,best:"—"});
+  $$("#auctionControls [data-auction]").forEach(b=>b.disabled=false);$("#auctionResult").className="result";
+  $("#auctionPhase").textContent="Phase: Bidding war";buildBidders();newLot()});
+buildBidders();newLot();
+/* ================= 2. OPERA AIR HORN ================= */
+const AUDIENCE=["Usher","Usher","Season Ticket Holder","Critic","Countess","Usher","Opera Lover","Security","Conductor's Mom","Usher"];
+const O={honks:0,cueHits:0,fury:0,knocked:0,phase:"aria",cue:false,cueTimer:null,bossHp:100,bossTimer:null,done:false};
+function buildAudience(){const m=$("#audience");m.innerHTML="";
+  AUDIENCE.forEach(role=>{const b=document.createElement("button");b.type="button";b.className="person";b.textContent=role;
+    b.setAttribute("aria-label","Knock down "+role);
+    b.addEventListener("click",e=>{if(O.phase!=="chaos"||b.classList.contains("down"))return;
+      b.classList.add("down");O.knocked++;sHorn();sFall();vibrate(50);shake($("#operaStage"));
+      const r=$("#operaStage").getBoundingClientRect();burst($("#operaStage"),e.clientX-r.left,e.clientY-r.top,12);
+      bubble($("#operaStage"),pick(["My monocle!","Bravo…? No!","Call the police!","Encore?!"]));operaHud();
+      if(O.knocked>=AUDIENCE.length)startSoprano()});m.appendChild(b)})}
+function operaHud(){$("#honkCount").textContent=O.honks;$("#cueHit").textContent=O.cueHits;
+  $("#oKnock").textContent=O.knocked;$("#furyVal").textContent=Math.round(O.fury);
+  $("#furyBar").style.width=clamp(O.fury,0,100)+"%";
+  $("#bossHp").style.width=clamp(O.bossHp,0,100)+"%";$("#bossHpText").textContent=Math.max(0,O.bossHp)}
+function cueLoop(){clearTimeout(O.cueTimer);if(O.phase!=="aria")return;
+  O.cueTimer=setTimeout(()=>{if(O.phase!=="aria")return;O.cue=true;
+    const c=$("#cueText");c.textContent="🎵 THE HIGH NOTE IS COMING…";c.classList.add("hot");
+    tone(880,.7,"sine",.07,1318);
+    setTimeout(()=>{O.cue=false;c.classList.remove("hot");
+      if(O.phase==="aria")c.textContent="The aria continues… wait for the high note";cueLoop()},1400)},rand(2000,4500))}
+function honk(){audio();sHorn();vibrate(70);shake($("#operaStage"));O.honks++;
+  const h=$("#hornBtn");h.classList.remove("hit");void h.offsetWidth;h.classList.add("hit");
+  if(O.phase==="aria"){
+    if(O.cue){O.cueHits++;O.fury=Math.max(0,O.fury-4);bubble($("#operaStage"),"PERFECT INTERRUPTION! 🎯")}
+    else{O.fury+=16;bubble($("#operaStage"),pick(["Who honked?!","This is a sacred hall!","The conductor is glaring","A phone would be quieter!"]))}
+    if(O.fury>=100){operaHud();setTimeout(startOperaChaos,500);return}}
+  else if(O.phase==="boss"){O.bossHp-=9;const r=$("#operaStage").getBoundingClientRect();
+    burst($("#operaStage"),r.width/2,150,18);
+    if(O.bossHp<=0){operaHud();finishOpera();return}}
+  operaHud()}
+function startOperaChaos(){if(O.phase!=="aria")return;O.phase="chaos";clearTimeout(O.cueTimer);
+  $("#operaPhase").textContent="Phase: Ushers charge! Tap them down";
+  const c=$("#cueText");c.textContent="The hall erupts!";c.classList.add("hot");sHorn();vibrate([100,50,100])}
+function startSoprano(){O.phase="boss";$("#audience").style.display="none";$("#singerBox").style.display="none";
+  $("#sopranoBox").classList.add("show");$("#operaPhase").textContent="Phase: FINAL BOSS — The Soprano";
+  bubble($("#operaStage"),"She sings back. With intent.");operaHud();
+  O.bossTimer=setInterval(()=>{if(O.phase!=="boss")return;tone(1568,.6,"sine",.12,2093);
+    shake($("#operaStage"));vibrate(90);bubble($("#operaStage"),pick(["🎵 Her high note shatters a chandelier!","🎵 Glassware explodes!","🎵 Your ears file a complaint!"]))},2600)}
+function finishOpera(){if(O.done)return;O.done=true;O.phase="done";clearInterval(O.bossTimer);
+  $("#operaPhase").textContent="Phase: Performance over (forever)";
+  $("#sopranoBox").innerHTML="<div class='boss-name'>🎉 The Soprano bows out. The horn wins.</div>";
+  const score=300+O.cueHits*60+O.knocked*30;
+  const summary=`${O.honks} honks, ${O.cueHits} perfect interruptions, defeated the Soprano`;
+  const r=$("#operaResult");r.className="result show";
+  r.innerHTML=`<h3>📯 Curtain call (forced)</h3><ul><li>Honks: ${O.honks} (perfect interruptions: ${O.cueHits})</li><li>Ushers &amp; audience knocked down: ${O.knocked}</li><li>The Soprano: defeated by air horn</li><li>Score earned: ${score}</li></ul>`;
+  complete("opera",score,summary)}
+$("#hornBtn").addEventListener("click",honk);
+$("#operaReset").addEventListener("click",()=>{clearInterval(O.bossTimer);
+  Object.assign(O,{honks:0,cueHits:0,fury:0,knocked:0,phase:"aria",cue:false,bossHp:100,done:false});
+  $("#audience").style.display="";$("#singerBox").style.display="";$("#sopranoBox").classList.remove("show");
+  $("#sopranoBox").innerHTML=`<div class="face" aria-hidden="true">👑🎤</div><div class="boss-name">FINAL BOSS: THE SOPRANO</div><div class="hp"><i id="bossHp"></i></div><div>Honk to fight back! Her high notes shake the hall. HP <b id="bossHpText">100</b></div>`;
+  $("#operaResult").className="result";$("#operaPhase").textContent="Phase: The aria";
+  const c=$("#cueText");c.textContent="The aria begins… wait for the high note";c.classList.remove("hot");
+  buildAudience();operaHud();cueLoop()});
+buildAudience();operaHud();cueLoop();
+/* ================= 3. ELEVATOR ================= */
+const E={playing:false,lit:new Set(),time:15,combo:0,bestCombo:0,lastPress:0,timer:null};
+function buildFloors(){const f=$("#floors");f.innerHTML="";
+  for(let i=20;i>=1;i--){const b=document.createElement("button");b.type="button";b.className="floor";b.textContent=i;
+    b.setAttribute("aria-label","Floor "+i+" button");
+    b.addEventListener("click",()=>pressFloor(i,b));f.appendChild(b)}}
+function elevHud(){$("#elevTime").textContent=Math.max(0,E.time).toFixed(1);
+  $("#elevLit").textContent=E.lit.size;$("#elevCombo").textContent=E.combo;
+  $("#elevDanger").textContent=Math.round(clamp((15-E.time)/15*100,0,100))}
+function pressFloor(i,btn){if(!E.playing||E.lit.has(i))return;audio();sBeep();vibrate(25);
+  E.lit.add(i);btn.classList.add("lit");const now=performance.now();
+  E.combo=(now-E.lastPress<700)?E.combo+1:1;E.bestCombo=Math.max(E.bestCombo,E.combo);E.lastPress=now;elevHud();
+  if(E.lit.size>=20)finishElevator(true)}
+function startElevator(){resetElevator();E.playing=true;$("#doorL").classList.add("open-l");$("#doorR").classList.add("open-r");
+  bubble($("#elevStage"),"Now! Every floor!");const t0=performance.now();
+  E.timer=setInterval(()=>{E.time=15-(performance.now()-t0)/1000;elevHud();
+    if(E.time<=0)finishElevator(false)},100)}
+function finishElevator(win){if(!E.playing)return;E.playing=false;clearInterval(E.timer);
+  $("#doorL").classList.remove("open-l");$("#doorR").classList.remove("open-r");
+  const r=$("#elevResult");r.className="result show";
+  if(win){const left=Math.max(0,E.time).toFixed(1),score=250+Math.round(E.time*30)+E.bestCombo*10;
+    r.innerHTML=`<h3>🛗 All 20 floors lit! RUN!</h3><ul><li>Time to spare: ${left}s</li><li>Best combo: ${E.bestCombo}</li><li>Score earned: ${score}</li></ul>`;
+    complete("elevator",score,`lit all 20 floors with ${left}s to spare and vanished`)}
+  else{sFall();vibrate([120,60,120]);
+    r.innerHTML=`<h3>😱 Caught by a resident!</h3><ul><li>You lit ${E.lit.size}/20 floors</li><li>"…Excuse me. What exactly are you doing?"</li><li>Try again for the stamp.</li></ul>`;
+    addScore(E.lit.size*5)}}
+function resetElevator(){clearInterval(E.timer);Object.assign(E,{playing:false,time:15,combo:0,bestCombo:0,lastPress:0});
+  E.lit=new Set();buildFloors();elevHud();$("#elevResult").className="result";
+  $("#doorL").classList.remove("open-l");$("#doorR").classList.remove("open-r")}
+$("#elevStart").addEventListener("click",startElevator);
+$("#elevReset").addEventListener("click",resetElevator);
+buildFloors();elevHud();
+/* ================= 4. CAT vs CAKE ================= */
+const CAKE_TARGETS=["🌸 Rose","🍒 Cherry","🥂 Champagne","🌷 Tulip","🍓 Strawberry","🥂 Champagne","🌸 Rose","🍒 Cherry",
+"🎀 Ribbon","🍓 Strawberry","🥂 Champagne","🌷 Tulip","🍒 Cherry","🌸 Rose","🥂 Champagne","🍓 Strawberry","🎀 Ribbon","👰🤵 Cake Topper"];
+const K={wrecked:0,chaos:0,outrage:0,phase:"stealth",lastSwipe:0,combo:0,cakeHits:0,done:false};
+function buildCake(){const t=$("#cakeTargets");t.innerHTML="";
+  CAKE_TARGETS.forEach((label,i)=>{const b=document.createElement("button");b.type="button";b.className="target";b.textContent=label;
+    b.setAttribute("aria-label","Swipe the "+label);
+    b.addEventListener("click",e=>swipeTarget(b,label,i===CAKE_TARGETS.length-1,e));t.appendChild(b)})}
+function cakeHud(){$("#cakeCount").textContent=K.wrecked;$("#cakeChaos").textContent=K.chaos;
+  $("#outrageVal").textContent=Math.round(K.outrage);$("#outrageBar").style.width=clamp(K.outrage,0,100)+"%";
+  $("#cakePhase").textContent="Phase: "+(K.phase==="stealth"?"Stealth cat":K.phase==="collapse"?"Grand collapse — tap the cake!":"Wedding ruined")}
+function swipeTarget(btn,label,isTopper,e){if(btn.classList.contains("down")||K.phase!=="stealth")return;
+  audio();btn.classList.add("down");K.wrecked++;
+  const now=performance.now();K.combo=(now-K.lastSwipe<800)?K.combo+1:1;K.lastSwipe=now;
+  K.chaos+=10+K.combo*5+(isTopper?100:0);K.outrage=clamp(K.wrecked/CAKE_TARGETS.length*100,0,100);
+  const cat=$("#cat");cat.classList.remove("swipe");void cat.offsetWidth;cat.classList.add("swipe");
+  if(K.wrecked%4===0)sMeow();else sPop();vibrate(35);shake($("#cakeStage"));
+  const r=$("#cakeStage").getBoundingClientRect();burst($("#cakeStage"),e.clientX-r.left,e.clientY-r.top,10);
+  bubble($("#cakeStage"),isTopper?"THE TOPPER IS DOWN!":pick(["My bouquet!","That champagne was vintage!","Whose cat is this?!","The photos! THE PHOTOS!","It looked me in the eye and did it again"]));
+  cakeHud();
+  if(K.wrecked>=CAKE_TARGETS.length){K.phase="collapse";cakeHud();
+    bubble($("#cakeStage"),"Everything's wrecked. Now the cake itself — tap it 5 times!")}}
+$("#cakeTiers").addEventListener("click",e=>{if(K.phase!=="collapse"||K.done)return;
+  audio();K.cakeHits++;sKnock();vibrate(70);shake($("#cakeStage"));
+  const r=$("#cakeStage").getBoundingClientRect();burst($("#cakeStage"),e.clientX-r.left,e.clientY-r.top,18);
+  $("#cakeTiers").style.transform=`rotate(${K.cakeHits*2.2}deg) translateY(${K.cakeHits*3}px)`;
+  if(K.cakeHits>=5){$$("#cakeTiers .layer").forEach(l=>l.classList.add("collapsed"));finishCake()}});
+function finishCake(){if(K.done)return;K.done=true;K.phase="done";cakeHud();
+  const score=300+K.chaos;
+  const summary=`wrecked all 18 decorations and collapsed the wedding cake (chaos ${K.chaos})`;
+  const r=$("#cakeResult");r.className="result show";
+  r.innerHTML=`<h3>🐈 The wedding will be remembered forever</h3><ul><li>Decorations wrecked: 18/18 (including the topper)</li><li>Chaos score: ${K.chaos}</li><li>Cat's remorse level: 0%</li><li>Score earned: ${score}</li></ul>`;
+  complete("cake",score,summary)}
+$("#cakeReset").addEventListener("click",()=>{Object.assign(K,{wrecked:0,chaos:0,outrage:0,phase:"stealth",combo:0,cakeHits:0,done:false});
+  $("#cakeTiers").style.transform="";$$("#cakeTiers .layer").forEach(l=>l.classList.remove("collapsed"));
+  $("#cakeResult").className="result";buildCake();cakeHud()});
+buildCake();cakeHud();
+/* ================= 5. MICROWAVE FISH ================= */
+const OFFICE=[["5F — Kitchen (ground zero)",4],["4F — Marketing",9],["3F — Engineering",12],["2F — Sales",8],["1F — Lobby & Security",5]];
+const MW={smell:0,heated:0,evacuated:0,phase:"lunch",heating:false,timer:null,bossHp:100,blasts:0,done:false};
+function buildOffice(){const o=$("#officeFloors");o.innerHTML="";
+  OFFICE.forEach(([name,people],i)=>{const d=document.createElement("div");d.className="floor-row";d.id="office-"+i;
+    d.innerHTML=`<span>${name}</span><span class="people">${people} people</span>`;o.appendChild(d)})}
+function microHud(){$("#smellVal").textContent=Math.round(MW.smell);$("#smellBar").style.width=clamp(MW.smell,0,100)+"%";
+  $("#heatedTotal").textContent=MW.heated;$("#evacCount").textContent=MW.evacuated;
+  const cleared=OFFICE.filter((_,i)=>MW.smell>=(i+1)*20).length;$("#floorsCleared").textContent=cleared;
+  $("#smellCloud").textContent="💨".repeat(Math.min(8,Math.floor(MW.smell/13)));
+  $("#microPhase").textContent="Phase: "+(MW.phase==="lunch"?"Lunch break":MW.phase==="boss"?"THE BOSS HAS ARRIVED":"Office evacuated")}
+function evacuateCheck(){OFFICE.forEach(([name,people],i)=>{const row=$("#office-"+i);if(!row)return;
+    if(MW.smell>=(i+1)*20&&!row.classList.contains("evacuated")){row.classList.add("evacuated");
+      row.querySelector(".people").textContent="EVACUATED 🏃";MW.evacuated+=people;
+      bubble($("#microStage"),pick([name.split(" — ")[0]+" is fleeing!","Someone opened a window and gave up","HR has been notified","The fish wins another floor"]))}})}
+function heatCycle(){if(MW.heating||MW.done)return;audio();MW.heating=true;
+  $("#microDoor").classList.add("heating");$("#microAdd").disabled=true;
+  let remain=30;$("#microDisplay").textContent="00:30";sHum();
+  MW.timer=setInterval(()=>{remain-=3;MW.heated+=3;MW.smell=clamp(MW.smell+4.5,0,100);
+    $("#microDisplay").textContent="00:"+String(Math.max(0,remain)).padStart(2,"0");
+    if(remain%12===0)sHum();evacuateCheck();microHud();
+    if(MW.phase==="boss")damageBoss(4);
+    if(remain<=0){clearInterval(MW.timer);MW.heating=false;
+      $("#microDoor").classList.remove("heating");$("#microAdd").disabled=false;
+      sBeep();setTimeout(sBeep,220);setTimeout(sBeep,440);vibrate(60);
+      bubble($("#microStage"),pick(["DING. The smell deepens.","Ding! Nobody claps.","The mackerel is… glowing?"]));
+      microHud();maybeBoss()}},300)}
+function maybeBoss(){if(MW.smell>=100&&MW.phase==="lunch"){MW.phase="boss";microHud();
+    bubble($("#microStage"),"👔 THE BOSS: \"WHO MICROWAVED FISH FOR "+MW.heated+" SECONDS?!\"");
+    shake($("#microStage"));vibrate([120,60,120]);sHorn();
+    $("#microAdd").textContent="+30s — heat it in front of the boss"}}
+function damageBoss(n){if(MW.phase!=="boss"||MW.done)return;MW.bossHp-=n;
+  if(MW.bossHp<=0)finishMicro()}
+$("#microAdd").addEventListener("click",heatCycle);
+$("#microDoorBtn").addEventListener("click",()=>{if(MW.done)return;audio();MW.blasts++;
+  const wasHeating=MW.heating;
+  if(wasHeating){clearInterval(MW.timer);MW.heating=false;$("#microDoor").classList.remove("heating");
+    $("#microAdd").disabled=false;$("#microDisplay").textContent="OPEN!"}
+  MW.smell=clamp(MW.smell+(wasHeating?16:7),0,100);noise(.5,.25,900);vibrate([80,40,80]);shake($("#microStage"));
+  bubble($("#microStage"),wasHeating?"💨 SMELL BLAST! The whole floor recoils!":"You opened it. Why would you open it.");
+  evacuateCheck();microHud();if(MW.phase==="boss")damageBoss(wasHeating?22:10);maybeBoss()});
+function finishMicro(){if(MW.done)return;MW.done=true;MW.phase="done";clearInterval(MW.timer);microHud();
+  const score=300+MW.evacuated*15+MW.blasts*25;
+  const summary=`heated fish ${MW.heated}s, evacuated ${MW.evacuated} coworkers, defeated the boss`;
+  const r=$("#microResult");r.className="result show";
+  r.innerHTML=`<h3>🐟 The office is empty. You eat in peace.</h3><ul><li>Total heating: ${MW.heated} seconds of mackerel</li><li>Coworkers evacuated: ${MW.evacuated} · Smell blasts: ${MW.blasts}</li><li>The boss: retreated, defeated, respectfully</li><li>Score earned: ${score}</li></ul>`;
+  complete("microwave",score,summary)}
+$("#microReset").addEventListener("click",()=>{clearInterval(MW.timer);
+  Object.assign(MW,{smell:0,heated:0,evacuated:0,phase:"lunch",heating:false,bossHp:100,blasts:0,done:false});
+  $("#microDoor").classList.remove("heating");$("#microAdd").disabled=false;
+  $("#microAdd").textContent="+30s & START";$("#microDisplay").textContent="00:00";
+  $("#microResult").className="result";buildOffice();microHud()});
+buildOffice();microHud();
+/* ================= GIWA SEPOLIA WALLET ================= */
+const GIWA={chainIdHex:"0x164ce",chainId:91342,name:"GIWA Sepolia",
+  rpc:"https://sepolia-rpc.giwa.io",explorer:"https://sepolia-explorer.giwa.io",symbol:"ETH"};
+let account=null;
+const wStatus=t=>{$("#walletStatus").textContent=t};
+const shortAddr=a=>a?a.slice(0,6)+"…"+a.slice(-4):"";
+async function refreshBalance(){if(!account||!window.ethereum)return;
+  try{const hex=await window.ethereum.request({method:"eth_getBalance",params:[account,"latest"]});
+    const eth=Number(BigInt(hex))/1e18;
+    wStatus(`Connected: ${shortAddr(account)} · ${eth.toFixed(5)} test ETH on GIWA Sepolia`)}
+  catch(e){wStatus("Connected: "+shortAddr(account)+" (balance check failed — the RPC may be busy, try again)")}}
+async function connectWallet(){audio();
+  if(!window.ethereum){wStatus("No wallet found in this browser. Install a wallet extension/app (e.g. MetaMask) — or just keep playing, everything works without one.");return}
+  try{wStatus("Connecting… approve in your wallet.");
+    const accounts=await window.ethereum.request({method:"eth_requestAccounts"});
+    account=accounts&&accounts[0];
+    if(!account){wStatus("No account was shared. Nothing connected — you can keep playing.");return}
+    try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:GIWA.chainIdHex}]})}
+    catch(switchErr){
+      if(switchErr&&(switchErr.code===4902||/unrecognized|not.*added/i.test(switchErr.message||""))){
+        await window.ethereum.request({method:"wallet_addEthereumChain",params:[{
+          chainId:GIWA.chainIdHex,chainName:GIWA.name,
+          nativeCurrency:{name:"Ether",symbol:GIWA.symbol,decimals:18},
+          rpcUrls:[GIWA.rpc],blockExplorerUrls:[GIWA.explorer]}]})}
+      else throw switchErr}
+    $("#recordBtn").disabled=false;await refreshBalance();
+  }catch(e){
+    if(e&&e.code===4001)wStatus("Connection rejected in the wallet. No problem — everything is playable without connecting.");
+    else wStatus("Connection failed: "+((e&&e.message)||"unknown error")+" — you can keep playing without a wallet.")}}
+function resultPayload(){return {app:"museum-of-forbidden-urges",version:1,chain:"giwa-sepolia",
+  score:state.score,stamps:[...state.stamps],results:state.results,ts:new Date().toISOString()}}
+function utf8ToHex(str){const bytes=new TextEncoder().encode(str);
+  return "0x"+[...bytes].map(b=>b.toString(16).padStart(2,"0")).join("")}
+async function recordOnGiwa(){
+  if(!window.ethereum){wStatus("No wallet found. Recording needs a wallet on GIWA Sepolia — playing does not.");return}
+  if(!account){await connectWallet();if(!account)return}
+  if(!Object.keys(state.results).length){$("#txStatus").textContent="Finish at least one exhibit first, then record your result.";return}
+  try{const chainHex=await window.ethereum.request({method:"eth_chainId"});
+    if(parseInt(chainHex,16)!==GIWA.chainId){wStatus("Switching your wallet to GIWA Sepolia first…");await connectWallet();
+      const again=await window.ethereum.request({method:"eth_chainId"});
+      if(parseInt(again,16)!==GIWA.chainId){$("#txStatus").textContent="Wallet is not on GIWA Sepolia (91342), so nothing was sent.";return}}
+    $("#txStatus").textContent="Confirm the 0 ETH recording transaction in your wallet…";
+    const data=utf8ToHex(JSON.stringify(resultPayload()));
+    const txHash=await window.ethereum.request({method:"eth_sendTransaction",
+      params:[{from:account,to:account,value:"0x0",data}]});
+    $("#txStatus").innerHTML=`Recorded on GIWA Sepolia testnet ✅<br><a href="${GIWA.explorer}/tx/${txHash}" target="_blank" rel="noopener">View transaction in the GIWA explorer</a><br>${txHash}`;
+    sWin();vibrate([60,40,120]);refreshBalance();
+  }catch(e){
+    if(e&&e.code===4001)$("#txStatus").textContent="Transaction rejected in the wallet. Nothing was sent and nothing was charged.";
+    else $("#txStatus").textContent="Recording failed: "+((e&&e.message)||"unknown error")+" — if you have no test ETH for gas, grab some from the faucet above."}}
+$("#connectBtn").addEventListener("click",connectWallet);
+$("#recordBtn").addEventListener("click",recordOnGiwa);
+$("#recordBtn2").addEventListener("click",recordOnGiwa);
+if(window.ethereum&&window.ethereum.on){
+  window.ethereum.on("accountsChanged",accs=>{account=(accs&&accs[0])||null;
+    $("#recordBtn").disabled=!account;
+    wStatus(account?"Connected: "+shortAddr(account):"Wallet disconnected — you can keep playing.");
+    if(account)refreshBalance()});
+  window.ethereum.on("chainChanged",()=>{if(account)refreshBalance()})}
+/* ================= KEYBOARD ================= */
+document.addEventListener("keydown",e=>{
+  if(e.repeat)return;const tag=(e.target&&e.target.tagName)||"";
+  if(tag==="INPUT"||tag==="TEXTAREA")return;
+  const k=e.key.toLowerCase();
+  if(k===" "){const opera=$("#opera").getBoundingClientRect();
+    if(opera.top<innerHeight&&opera.bottom>0){e.preventDefault();honk()}return}
+  if(k==="r")auctionAction("raise");
+  else if(k==="m")auctionAction("million");
+  else if(k==="t")auctionAction("throw");
+  else if(k==="enter"&&tag!=="BUTTON"&&A.phase==="bidding"){const a=$("#auction").getBoundingClientRect();
+    if(a.top<innerHeight&&a.bottom>0)auctionAction("sold")}});
+updateShare();
+</script>
+</body>
+</html>
