@@ -10,7 +10,7 @@
 4. **Cat vs. The Wedding Cake** — Swipe all 18 decorations (flowers, cherries, champagne, the topper) off the table, then collapse the cake itself.
 5. **Microwave Fish in the Office** — Keep adding 30 seconds of mackerel. The smell evacuates the building floor by floor until the boss comes down personally.
 
-Every exhibit gives a stamp and a result card. Finish exhibits to build your copyable bragging text at the bottom of the page.
+Every exhibit gives a stamp and a result card. Your total chaos score counts only your **best run per exhibit** — retries replace a score only if they beat it, so there's no score farming. Finish exhibits to earn a rank (Aspiring Nuisance → Legend of Bad Decisions) and build your copyable bragging text at the bottom of the page.
 
 Features: synthesized WebAudio sounds (gavel knocks, air horn, pops, meows, microwave beeps — no audio files), vibration on supported phones, keyboard controls (R / M / T / Enter for the auction, Space to honk), screen shake and particles, and `prefers-reduced-motion` support. Everything is playable **without a wallet**.
 
