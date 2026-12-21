@@ -241,7 +241,7 @@ animation:bannerIn .35s cubic-bezier(.2,1.8,.4,1) forwards;max-width:92%}
   <div class="hud"><span class="pill">Honks <b id="honkCount">0</b></span>
   <span class="pill">Perfect interruptions <b id="cueHit">0</b></span>
   <span class="pill">Knocked down <b id="oKnock">0</b></span>
-  <span class="pill" id="operaPhase">Phase: The aria</span></div>
+  <span class="pill" id="operaPhase">Phase: The aria</span><span class="pill" id="operaBossPill" hidden>👑 Soprano HP <b id="operaBossHpText">100</b></span></div>
   <div class="controls"><button class="btn yellow" id="operaReset" type="button">New performance</button></div>
   <p>Key: <b>Space</b> to honk. Honk during the glowing high-note cue for a perfect interruption. Fill the fury meter and ushers charge in — tap them down, then face the Soprano.</p>
   <div class="result" id="operaResult"></div>
@@ -306,7 +306,7 @@ animation:bannerIn .35s cubic-bezier(.2,1.8,.4,1) forwards;max-width:92%}
   <div class="hud"><span class="pill">Total heated <b id="heatedTotal">0</b>s</span>
   <span class="pill">Coworkers evacuated <b id="evacCount">0</b></span>
   <span class="pill">Floors cleared <b id="floorsCleared">0</b>/5</span>
-  <span class="pill" id="microPhase">Phase: Lunch break</span></div>
+  <span class="pill" id="microPhase">Phase: Lunch break</span><span class="pill" id="microBossPill" hidden>👔 Boss composure <b id="microBossPillText">100</b>/100</span></div>
   <div class="controls" id="microControls">
     <button class="btn primary" id="microAdd" type="button">+30s &amp; START</button>
     <button class="btn" id="microDoorBtn" type="button">Open the door (smell blast)</button>
@@ -478,7 +478,7 @@ function buildAudience(){const m=$("#audience");m.innerHTML="";
 function operaHud(){$("#honkCount").textContent=O.honks;$("#cueHit").textContent=O.cueHits;
   O.fury=clamp(O.fury,0,100);$("#oKnock").textContent=O.knocked;$("#furyVal").textContent=Math.round(O.fury);
   $("#furyBar").style.width=clamp(O.fury,0,100)+"%";
-  $("#bossHp").style.width=clamp(O.bossHp,0,100)+"%";$("#bossHpText").textContent=Math.max(0,O.bossHp)}
+  $("#bossHp").style.width=clamp(O.bossHp,0,100)+"%";$("#bossHpText").textContent=Math.max(0,O.bossHp);const bp=$("#operaBossPill");if(bp){bp.hidden=O.phase!=="boss";$("#operaBossHpText").textContent=Math.max(0,O.bossHp)}}
 function cueLoop(){clearTimeout(O.cueTimer);if(O.phase!=="aria")return;
   O.cueTimer=setTimeout(()=>{if(O.phase!=="aria")return;O.cue=true;
     const c=$("#cueText");c.textContent="🎵 THE HIGH NOTE IS COMING…";c.classList.add("hot");
@@ -499,7 +499,7 @@ function startOperaChaos(){if(O.phase!=="aria")return;O.phase="chaos";clearTimeo
   $("#operaPhase").textContent="Phase: Ushers charge! Tap them down";banner($("#operaStage"),"📯 USHERS CHARGE!");
   const c=$("#cueText");c.textContent="The hall erupts!";c.classList.add("hot");sHorn();vibrate([100,50,100])}
 function startSoprano(){O.phase="boss";$("#audience").style.display="none";$("#singerBox").style.display="none";
-  $("#sopranoBox").classList.add("show");$("#operaPhase").textContent="Phase: FINAL BOSS — The Soprano";banner($("#operaStage"),"👑 BOSS: THE SOPRANO");
+  $("#sopranoBox").classList.add("show");$("#sopranoBox").scrollIntoView({behavior:"smooth",block:"center"});$("#operaPhase").textContent="Phase: FINAL BOSS — The Soprano";banner($("#operaStage"),"👑 BOSS: THE SOPRANO");
   bubble($("#operaStage"),"She sings back. With intent.");operaHud();
   O.bossTimer=setInterval(()=>{if(O.phase!=="boss")return;tone(1568,.6,"sine",.12,2093);
     shake($("#operaStage"));vibrate(90);bubble($("#operaStage"),pick(["🎵 Her high note shatters a chandelier!","🎵 Glassware explodes!","🎵 Your ears file a complaint!"]))},2600)}
@@ -606,7 +606,7 @@ function buildOffice(){const o=$("#officeFloors");o.innerHTML="";
   OFFICE.forEach(([name,people],i)=>{const d=document.createElement("div");d.className="floor-row";d.id="office-"+i;
     d.innerHTML=`<span>${name}</span><span class="people">${people} people</span>`;o.appendChild(d)})}
 function microHud(){MW.smell=clamp(MW.smell,0,100);$("#smellVal").textContent=Math.round(MW.smell);
-  const bh=$("#microBossHp");if(bh){bh.style.width=clamp(MW.bossHp,0,100)+"%";$("#microBossHpText").textContent=Math.max(0,Math.round(MW.bossHp))}$("#smellBar").style.width=clamp(MW.smell,0,100)+"%";
+  const bh=$("#microBossHp");if(bh){bh.style.width=clamp(MW.bossHp,0,100)+"%";$("#microBossHpText").textContent=Math.max(0,Math.round(MW.bossHp))}const mp=$("#microBossPill");if(mp){mp.hidden=MW.phase!=="boss";$("#microBossPillText").textContent=Math.max(0,Math.round(MW.bossHp))}$("#smellBar").style.width=clamp(MW.smell,0,100)+"%";
   $("#heatedTotal").textContent=MW.heated;$("#evacCount").textContent=MW.evacuated;
   const cleared=OFFICE.filter((_,i)=>MW.smell>=(i+1)*20).length;$("#floorsCleared").textContent=cleared;
   $("#smellCloud").textContent="💨".repeat(Math.min(8,Math.floor(MW.smell/13)));
@@ -629,7 +629,7 @@ function heatCycle(){if(MW.heating||MW.done)return;audio();MW.heating=true;
       bubble($("#microStage"),pick(["DING. The smell deepens.","Ding! Nobody claps.","The mackerel is… glowing?"]));
       microHud();maybeBoss()}},300)}
 function maybeBoss(){if(MW.smell>=100&&MW.phase==="lunch"){MW.phase="boss";
-    $("#microBoss").classList.add("show");banner($("#microStage"),"👔 BOSS: THE BOSS");microHud();
+    $("#microBoss").classList.add("show");$("#microBoss").scrollIntoView({behavior:"smooth",block:"center"});banner($("#microStage"),"👔 BOSS: THE BOSS");microHud();
     bubble($("#microStage"),"👔 THE BOSS: \"WHO MICROWAVED FISH FOR "+MW.heated+" SECONDS?!\"");
     shake($("#microStage"));vibrate([120,60,120]);sHorn();
     $("#microAdd").textContent="+30s — heat it in front of the boss"}}
