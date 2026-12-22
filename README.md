@@ -12,8 +12,12 @@ You are the auctioneer, seated behind a huge desk with a gavel in hand. Absurd l
 - **+$1M** — skip the small talk.
 - **SOLD! / Enter** — slam the gavel. Giant typography. The crowd cheers or protests.
 - Overprice too hard (or sell 5 lots) and the room **riots**. You stand up.
-- **Move:** virtual joystick / WASD / arrows. **Look:** drag. **SWING:** big red button / Space / tap a bidder — rush in and knock them flying.
+- **Move:** virtual joystick (tilt = speed) / WASD / arrows, relative to where you face. **Turn:** drag to look (full 360°) or Q/E. Smooth acceleration, head bob.
+- **Obstacles are solid:** desk, chairs, columns, pedestal, side desks and walls block you — slide around them. Chasers steer around them too.
+- **JUMP:** green JUMP button / F — jump onto the desk, chairs or stage, or over the desk into the crowd.
+- **SWING:** big red button / Space / tap a bidder — step-in lunge in reach, knock them flying. Out of reach? Get closer.
 - **DASH:** button / Shift / double-tap joystick — burst through the crowd.
+- **THROW:** button / G (unlocks at 10 knockdowns).
 - Angry bidders chase and **grab** you — mash SWING to break free.
 - 10 knockdowns unlocks **THROW** (spinning gavel). At 16, the richest bidder gets in your face. Then topple the golden founder statue.
 
