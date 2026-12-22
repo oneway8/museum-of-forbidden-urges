@@ -146,7 +146,7 @@ function reset(){
      gavelSwing:0,gavelLunge:null,thrown:null,deskY:0,chant:0,phaseT:0,debris:[],
      bidders:[],result:null};
   for(let r=0;r<5;r++)for(let c=0;c<8;c++)G.bidders.push(newBidder(c,r));
-  for(let i=0;i<86;i++)G.debris.push({x:rnd(.02,.98),y:rnd(.66,.98),rot:rnd(0,6.28),
+  for(let i=0;i<86;i++)G.debris.push({x:rnd(.08,.92),y:rnd(.68,.89),rot:rnd(0,6.28),
     kind:pick(["money","money","paddle","chair","confetti"]),n:1+Math.floor(Math.random()*40)});
   layout();updateCounter();$("#controls").hidden=true;
 }
@@ -174,7 +174,7 @@ function startLot(){
 function updateCounter(){
   const c=$("#counter");if(!G){c.textContent="SOLD! · ⏱ 0s";return;}
   const timer=" · ⏱ "+Math.floor(G.time)+"s";
-  if(G.phase==="bidding"||G.phase==="soldFlash")c.textContent="Lot "+Math.min(G.sold+1,5)+"/5"+timer;
+  if(G.phase==="bidding"||G.phase==="soldFlash")c.textContent="Lot "+Math.min(G.phase==="soldFlash"?Math.max(1,G.sold):G.sold+1,5)+"/5"+timer;
   else if(G.phase==="riot")c.textContent="Knockdowns "+G.knock+" · "+Math.max(0,Math.ceil(G.riotTime))+"s left"+(G.throwUnlocked?" · THROW!":"")+timer;
   else if(G.phase==="boss"||G.phase==="bossDown")c.textContent="SOLD! · "+money(G.total)+timer;
   else if(G.phase==="statue"||G.phase==="topple")c.textContent="Statue HP "+Math.max(0,G.statueHp)+timer;
@@ -305,7 +305,7 @@ function rankFor(){
 function finish(){
   G.phase="result";G.phaseT=0;$("#controls").hidden=true;
   const rank=rankFor();
-  G.result={game:"SOLD! Auction House Meltdown",version:3.2,lotsSold:G.sold,
+  G.result={game:"SOLD! Auction House Meltdown",version:3.3,lotsSold:G.sold,
     totalHammerPrice:G.total,bestSale:G.best,knockdowns:G.knock,gavelThrows:G.throws,
     timeSeconds:Math.round(G.time),rank,chain:"GIWA Sepolia",chainId:91342};
   $("#rankText").textContent=rank;
@@ -338,8 +338,10 @@ function update(dt){
     b.paddle=Math.max(0,b.paddle-dt*1.4);
     b.angry=clamp(b.angry+((G.riot>55||G.phase==="riot")?dt*.8:-dt*.4),0,1);
     if(b.state==="fly"){
-      b.x=clamp(b.x+b.vx*dt,92*b.s,W-92*b.s);b.y+=b.vy*dt;b.vy+=1500*dt;b.rot+=b.vr*dt;
-      if(b.vy>0&&b.y>=b.landY){b.y=b.landY;b.x=clamp(b.x,96*b.s,W-96*b.s);b.state="down";
+      const mx=Math.min(W*.30,104*b.s);
+      b.x=clamp(b.x+b.vx*dt,mx,W-mx);b.y+=b.vy*dt;b.vy+=1500*dt;b.rot+=b.vr*dt;
+      b.landY=Math.min(b.landY,H-62*b.s);
+      if(b.vy>0&&b.y>=b.landY){b.y=b.landY;b.x=clamp(b.x,mx,W-mx);b.state="down";
         b.rot=rnd(1.25,1.75)*(Math.random()<.5?-1:1);burst(b.x,b.y,8,"star");}
     }
   }
@@ -404,17 +406,62 @@ function drawRoom(){
     ctx.fillStyle="#ffd23f";ctx.font="950 "+Math.min(30,bw*.48)+"px system-ui";ctx.textAlign="center";
     ctx.fillText(i%2?"$":"★",bx,H*.055+bh*.52);
   }
+  // big auction-house clock, upper-center wall (halo behind the lot)
+  {
+    const kx=W/2,ky=H*.228,kr=clamp(W*.175,56,94);
+    ctx.fillStyle="rgba(0,0,0,.45)";ctx.beginPath();ctx.arc(kx+5,ky+7,kr,0,6.29);ctx.fill();
+    const kg=ctx.createRadialGradient(kx-kr*.35,ky-kr*.35,kr*.15,kx,ky,kr);
+    kg.addColorStop(0,"#fff3cf");kg.addColorStop(.8,"#e8c87a");kg.addColorStop(1,"#9a7414");
+    ctx.fillStyle=kg;ctx.beginPath();ctx.arc(kx,ky,kr,0,6.29);ctx.fill();
+    ctx.strokeStyle="#6d5228";ctx.lineWidth=5;ctx.stroke();
+    ctx.fillStyle="#2a0e1c";ctx.beginPath();ctx.arc(kx,ky,kr*.84,0,6.29);ctx.fill();
+    ctx.strokeStyle="#ffd23f";ctx.lineWidth=2.5;ctx.stroke();
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6,big=i%3===0;
+      ctx.strokeStyle="#ffd23f";ctx.lineWidth=big?5:2.5;ctx.lineCap="round";
+      ctx.beginPath();
+      ctx.moveTo(kx+Math.sin(a)*kr*(big?.62:.70),ky-Math.cos(a)*kr*(big?.62:.70));
+      ctx.lineTo(kx+Math.sin(a)*kr*.78,ky-Math.cos(a)*kr*.78);ctx.stroke();
+    }
+    const ha=(G.t*.05)%6.28,ma=(G.t*.6)%6.28;
+    ctx.strokeStyle="#ffffff";ctx.lineCap="round";
+    ctx.lineWidth=Math.max(4,kr*.07);
+    ctx.beginPath();ctx.moveTo(kx,ky);ctx.lineTo(kx+Math.sin(ha)*kr*.42,ky-Math.cos(ha)*kr*.42);ctx.stroke();
+    ctx.lineWidth=Math.max(3,kr*.05);
+    ctx.beginPath();ctx.moveTo(kx,ky);ctx.lineTo(kx+Math.sin(ma)*kr*.64,ky-Math.cos(ma)*kr*.64);ctx.stroke();
+    ctx.fillStyle="#e63946";ctx.beginPath();ctx.arc(kx,ky,Math.max(4,kr*.08),0,6.29);ctx.fill();
+    ctx.fillStyle="#ffd23f";ctx.font="950 "+clamp(kr*.20,11,17)+"px system-ui";ctx.textAlign="center";
+    ctx.fillText("EST. 1899",kx,ky+kr*.52);
+  }
   // balcony boxes with tiny spectators, both sides
   for(const side of [0,1])for(let lvl=0;lvl<3;lvl++){
     const bw=W*.17,bx=side?W-bw-6:6,by=H*(.13+lvl*.16);
     ctx.fillStyle="rgba(20,8,16,.82)";rr(bx,by,bw,H*.105,10);ctx.fill();
     ctx.strokeStyle="#c9a24d";ctx.lineWidth=2.5;rr(bx,by,bw,H*.105,10);ctx.stroke();
     for(let i=0;i<4;i++){
-      const hx=bx+bw*(.16+i*.23),hy=by+H*.052+Math.sin(G.t*3+i+lvl)*2;
+      const hx=bx+bw*(.16+i*.23),hy=by+H*.034+Math.sin(G.t*3+i+lvl)*2;
+      const hr=Math.min(11,W*.022),shirt=SHIRT[(i*2+lvl+side)%SHIRT.length];
+      // seated mini body: torso, arms resting on rail, lap
+      ctx.fillStyle=shirt;
+      ctx.beginPath();ctx.moveTo(hx-hr*1.25,by+H*.088);
+      ctx.quadraticCurveTo(hx-hr*1.3,hy+hr*.9,hx-hr*.55,hy+hr*.75);
+      ctx.lineTo(hx+hr*.55,hy+hr*.75);
+      ctx.quadraticCurveTo(hx+hr*1.3,hy+hr*.9,hx+hr*1.25,by+H*.088);
+      ctx.closePath();ctx.fill();
+      ctx.strokeStyle=shirt;ctx.lineWidth=Math.max(3,hr*.55);ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(hx-hr*.95,hy+hr*1.15);ctx.lineTo(hx-hr*1.45,by+H*.084);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(hx+hr*.95,hy+hr*1.15);ctx.lineTo(hx+hr*1.45,by+H*.084);ctx.stroke();
       ctx.fillStyle=SKIN[(i+lvl+side)%SKIN.length];
-      ctx.beginPath();ctx.arc(hx,hy,Math.min(13,W*.026),0,6.29);ctx.fill();
-      ctx.fillStyle=SHIRT[(i*2+lvl+side)%SHIRT.length];
-      ctx.fillRect(hx-Math.min(13,W*.026),hy+Math.min(10,W*.02),Math.min(26,W*.052),H*.035);
+      ctx.beginPath();ctx.arc(hx-hr*1.45,by+H*.084,hr*.34,0,6.29);ctx.arc(hx+hr*1.45,by+H*.084,hr*.34,0,6.29);ctx.fill();
+      ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillRect(hx-hr*1.25,by+H*.080,hr*2.5,H*.008);
+      // head + hair
+      ctx.fillStyle=SKIN[(i+lvl+side)%SKIN.length];
+      ctx.beginPath();ctx.arc(hx,hy,hr,0,6.29);ctx.fill();
+      ctx.fillStyle=HAIR[(i+lvl*2+side)%HAIR.length];
+      ctx.beginPath();ctx.arc(hx,hy-hr*.18,hr,3.3,6.1);ctx.fill();
+      ctx.fillStyle="#1c1020";
+      ctx.beginPath();ctx.arc(hx-hr*.34,hy+hr*.05,Math.max(1.2,hr*.11),0,6.29);
+      ctx.arc(hx+hr*.34,hy+hr*.05,Math.max(1.2,hr*.11),0,6.29);ctx.fill();
     }
     ctx.fillStyle="#7f1020";ctx.fillRect(bx,by+H*.082,bw,H*.023);
     ctx.fillStyle="#ffd23f";ctx.fillRect(bx,by+H*.082,bw,3);
@@ -651,11 +698,6 @@ function drawDesk(){
   ctx.restore();
   ctx.fillStyle="#5e3018";ctx.beginPath();ctx.ellipse(W*.63,top+H*.085,Math.min(96,W*.17),20,0,0,6.29);ctx.fill();
   ctx.fillStyle="#8a4b28";ctx.beginPath();ctx.ellipse(W*.63,top+H*.078,Math.min(96,W*.17),20,0,0,6.29);ctx.fill();
-  // nameplate
-  ctx.fillStyle="#1c1020";rr(W/2-118,top+H*.145,236,34,8);ctx.fill();
-  ctx.strokeStyle="#ffd23f";ctx.lineWidth=2.5;rr(W/2-118,top+H*.145,236,34,8);ctx.stroke();
-  ctx.fillStyle="#ffd23f";ctx.font="950 16px system-ui";ctx.textAlign="center";
-  ctx.fillText("AUCTIONEER (YOU)",W/2,top+H*.145+23);
 }
 function drawForegroundGavel(){
   const s=clamp(Math.min(W,H)/320,.95,1.45);
@@ -707,9 +749,9 @@ function drawBoss(){
   if(!["boss","bossDown"].includes(G.phase))return;
   const down=G.phase==="bossDown"?clamp(G.phaseT*1.4,0,1):0;
   const x=W/2+Math.sin(G.t*7)*4+G.bossHit*rnd(-9,9);
-  const y=H*.585+down*H*.62+Math.sin(G.t*3)*5;
+  const y=H*.605+down*H*.62+Math.sin(G.t*3)*5;
   // whole head in frame: face ~58% of screen height, clear gap under HP bar
-  const s=Math.min(H*.58,W*.94)/208*(1+Math.sin(G.t*2.2)*.03+G.bossHit*.04);
+  const s=Math.min(H*.535,W*.94)/208*(1+Math.sin(G.t*2.2)*.03+G.bossHit*.04);
   ctx.save();ctx.translate(x,y);ctx.rotate(down*1.25);ctx.scale(s,s);
   // suit body
   const suit=ctx.createLinearGradient(0,40,0,240);
@@ -731,8 +773,8 @@ function drawBoss(){
   // HUGE face
   ctx.fillStyle="#f6c79b";ctx.beginPath();ctx.arc(0,-52,104,0,6.29);ctx.fill();
   ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=4;ctx.stroke();
-  ctx.fillStyle="#d9d9d9";ctx.beginPath();ctx.arc(0,-96,104,3.35,6.05);ctx.fill();
-  ctx.fillRect(-104,-108,208,26);
+  ctx.fillStyle="#c9c9d4";ctx.beginPath();ctx.arc(0,-52,104,3.55,5.85);ctx.fill();
+  ctx.beginPath();ctx.ellipse(-98,-78,17,34,.25,0,6.29);ctx.ellipse(98,-78,17,34,-.25,0,6.29);ctx.fill();
   // monocle + angry eyes
   ctx.fillStyle="#1c1020";
   ctx.beginPath();ctx.arc(-38,-58,8,0,6.29);ctx.arc(38,-58,8,0,6.29);ctx.fill();
@@ -752,7 +794,7 @@ function drawBoss(){
     ctx.beginPath();ctx.ellipse(sx,sy,6,10,0,0,6.29);ctx.fill();}
   ctx.restore();
   if(G.phase==="boss"){
-    const bw=Math.min(W*.64,430),by=56;
+    const bw=Math.min(W*.60,430),by=46;
     ctx.fillStyle="rgba(0,0,0,.72)";rr(W/2-bw/2,by,bw,32,16);ctx.fill();
     ctx.strokeStyle="#ffd23f";ctx.lineWidth=2.5;rr(W/2-bw/2,by,bw,32,16);ctx.stroke();
     ctx.fillStyle="#e63946";rr(W/2-bw/2+4,by+4,(bw-8)*clamp(G.bossHp/12,0,1),24,12);ctx.fill();
@@ -827,7 +869,7 @@ function drawTiers(){
 }
 function drawDebris(){
   for(const d of G.debris){
-    ctx.save();ctx.translate(d.x*W,d.y*H);ctx.rotate(d.rot);ctx.globalAlpha=.92;
+    ctx.save();ctx.translate(clamp(d.x*W,36,W-36),clamp(d.y*H,40,H-38));ctx.rotate(d.rot);ctx.globalAlpha=.92;
     if(d.kind==="money"){
       ctx.fillStyle="#2a9d8f";rr(-19,-10,38,20,3);ctx.fill();
       ctx.strokeStyle="#14532d";ctx.lineWidth=2;rr(-19,-10,38,20,3);ctx.stroke();
@@ -938,9 +980,21 @@ function draw(){
   drawTiers();
   drawDebris();
   const sorted=[...G.bidders].sort((a,b)=>a.row-b.row);
-  if(["boss","bossDown","statue","topple","result"].includes(G.phase))ctx.globalAlpha=.30;
-  for(const b of sorted)drawPerson(b);
-  ctx.globalAlpha=1;
+  if(["boss","bossDown","statue","topple","result"].includes(G.phase)){
+    // dark curtain backdrop: crowd fully hidden, boss/statue in the spotlight
+    const cg2=ctx.createLinearGradient(0,H*.04,0,H*.70);
+    cg2.addColorStop(0,"rgba(18,4,14,.96)");cg2.addColorStop(.75,"rgba(34,7,22,.94)");cg2.addColorStop(1,"rgba(34,7,22,0)");
+    ctx.fillStyle=cg2;ctx.fillRect(0,H*.04,W,H*.66);
+    ctx.strokeStyle="rgba(127,16,32,.55)";ctx.lineWidth=Math.max(10,W*.02);
+    for(let i=0;i<9;i++){const fx=W*(.06+i*.11);
+      ctx.beginPath();ctx.moveTo(fx,H*.04);
+      ctx.quadraticCurveTo(fx+W*.025,H*.36,fx,H*.68);ctx.stroke();}
+    const sg2=ctx.createRadialGradient(W/2,H*.40,10,W/2,H*.40,W*.42);
+    sg2.addColorStop(0,"rgba(255,240,190,.34)");sg2.addColorStop(1,"rgba(255,240,190,0)");
+    ctx.fillStyle=sg2;ctx.fillRect(0,0,W,H*.72);
+  }else{
+    for(const b of sorted)drawPerson(b);
+  }
   drawStatue();
   drawBoss();
   drawDesk();
