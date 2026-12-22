@@ -134,6 +134,16 @@ const LOTS=[
 const SKIN=["#f6c79b","#e8a97e","#c97e52","#8d5524","#ffdbb4","#a0663a"];
 const SHIRT=["#e63946","#457b9d","#2a9d8f","#f4a261","#6d597a","#355070","#b56576","#e9c46a","#264653","#9b2226"];
 const HAIR=["#1c1020","#4a2c14","#8a5a1d","#d9d9d9","#b3122e","#2b2d42","#e9c46a"];
+const THROW_UNLOCK_KNOCK=10,BOSS_KNOCK=16,MIN_THROWS_BEFORE_BOSS=2,THROW_GRACE_SECONDS=8;
+const CURTAIN_PHASES=["boss","bossDown","statue","topple","result"];
+function curtainAlpha(phase){return CURTAIN_PHASES.includes(phase)?1:0;}
+function ledgerTotal(sales){return sales.reduce((sum,sale)=>sum+sale.price,0);}
+function ledgerBest(sales){return sales.reduce((best,sale)=>Math.max(best,sale.price),0);}
+function bossGateOpen(knock,throws,secondsSinceUnlock,thrownInFlight,riotTimeLeft){
+  if(riotTimeLeft<=0)return true;
+  if(knock<BOSS_KNOCK||thrownInFlight)return false;
+  return throws>=MIN_THROWS_BEFORE_BOSS||secondsSinceUnlock>=THROW_GRACE_SECONDS;
+}
 let G=null;
 function newBidder(col,row){
   return {col,row,x:0,y:0,s:1,skin:pick(SKIN),shirt:pick(SHIRT),hair:pick(HAIR),
@@ -141,7 +151,7 @@ function newBidder(col,row){
 }
 function reset(){
   G={phase:"title",t:0,lot:0,price:0,raises:0,sold:0,total:0,best:0,riot:0,
-     knock:0,throws:0,time:0,riotTime:60,throwUnlocked:false,bossHp:12,bossHit:0,
+     knock:0,throws:0,time:0,riotTime:60,throwUnlocked:false,throwUnlockAt:null,sales:[],bossHp:12,bossHit:0,
      statueHp:5,statueTilt:0,topple:0,shake:0,flash:null,bubbles:[],parts:[],
      gavelSwing:0,gavelLunge:null,thrown:null,deskY:0,chant:0,phaseT:0,debris:[],
      bidders:[],result:null};
@@ -175,7 +185,7 @@ function updateCounter(){
   const c=$("#counter");if(!G){c.textContent="SOLD! · ⏱ 0s";return;}
   const timer=" · ⏱ "+Math.floor(G.time)+"s";
   if(G.phase==="bidding"||G.phase==="soldFlash")c.textContent="Lot "+Math.min(G.phase==="soldFlash"?Math.max(1,G.sold):G.sold+1,5)+"/5"+timer;
-  else if(G.phase==="riot")c.textContent="Knockdowns "+G.knock+" · "+Math.max(0,Math.ceil(G.riotTime))+"s left"+(G.throwUnlocked?" · THROW!":"")+timer;
+  else if(G.phase==="riot")c.textContent="Knockdowns "+G.knock+"/"+BOSS_KNOCK+" · "+Math.max(0,Math.ceil(G.riotTime))+"s left"+(G.throwUnlocked?" · THROW! ("+G.throws+")":" · throw at "+THROW_UNLOCK_KNOCK)+timer;
   else if(G.phase==="boss"||G.phase==="bossDown")c.textContent="SOLD! · "+money(G.total)+timer;
   else if(G.phase==="statue"||G.phase==="topple")c.textContent="Statue HP "+Math.max(0,G.statueHp)+timer;
   else c.textContent="SOLD! · "+money(G.total)+timer;
@@ -212,10 +222,12 @@ function sold(){
   audio();
   const lot=LOTS[G.lot%LOTS.length];
   G.phase="soldFlash";G.phaseT=0;$("#controls").hidden=true;
-  G.sold++;G.total+=G.price;G.best=Math.max(G.best,G.price);
+  const salePrice=G.price;
+  G.sales.push({name:lot.name,price:salePrice});
+  G.sold=G.sales.length;G.total=ledgerTotal(G.sales);G.best=ledgerBest(G.sales);
   G.gavelSwing=1.6;shake(13);buzz(70);sfx.knock();
-  const absurd=G.price>lot.base*7;
-  flash("SOLD!",money(G.price)+" — "+lot.name,2.0,absurd?"#ff5964":"#ffd23f");
+  const absurd=salePrice>lot.base*7;
+  flash("SOLD!",money(salePrice)+" — "+lot.name+" · Total "+money(G.total),2.0,absurd?"#ff5964":"#ffd23f");
   burst(W/2,H*.40,80,"money");
   if(absurd){sfx.boo();for(const b of G.bidders){b.angry=1;if(Math.random()<.4)bubble(b.x,b.y-70*b.s,pick(["BOOO!","RIGGED!","THIEF!"]),"#ffb3ab");}}
   else{sfx.cheer();for(const b of G.bidders)b.paddle=Math.max(b.paddle,.7);}
@@ -237,9 +249,9 @@ function knockBidder(b,x,y,thrown){
   G.knock++;sfx.bonk();buzz(45);shake(7);
   burst(b.x,b.y-40*b.s,14);
   bubble(b.x,b.y-90*b.s,pick(["WHY?","MY HAT!","I PAID FOR THIS?","OUCH!","WORTH IT!"]),"#ffffff");
-  if(G.knock===10&&!G.throwUnlocked){
-    G.throwUnlocked=true;
-    flash("GAVEL AWAKENED","THROW UNLOCKED — tap far bidders!",1.6,"#ffd23f");
+  if(G.knock>=THROW_UNLOCK_KNOCK&&!G.throwUnlocked){
+    G.throwUnlocked=true;G.throwUnlockAt=G.time;
+    flash("GAVEL AWAKENED","THROW UNLOCKED at "+THROW_UNLOCK_KNOCK+" — boss at "+BOSS_KNOCK+" knockdowns. Tap far bidders!",2.2,"#ffd23f");
     sfx.ching();burst(W/2,H*.4,50);
   }
   updateCounter();
@@ -252,7 +264,9 @@ function riotTap(x,y){
   const near=targets[0];
   const reach=G.throwUnlocked?Math.max(W,H):clamp(W*.34,150,300);
   if(near&&near.d<reach){
-    if(G.throwUnlocked&&!G.thrown&&Math.hypot(near.b.x-W*.84,near.b.y-H*.78)>Math.hypot(W,H)*.34){
+    if(G.throwUnlocked&&G.thrown&&Math.hypot(near.b.x-W*.84,near.b.y-H*.78)>Math.hypot(W,H)*.22){
+      sfx.whoosh(); // gavel still flying: no knockdown race toward the boss
+    }else if(G.throwUnlocked&&!G.thrown&&Math.hypot(near.b.x-W*.84,near.b.y-H*.78)>Math.hypot(W,H)*.22){
       G.throws++;G.thrown={sx:W*.84,sy:H*.74,x:W*.84,y:H*.74,tx:near.b.x,ty:near.b.y-30*near.b.s,t:0,target:near.b};
       sfx.whoosh();
     }else{
@@ -305,7 +319,8 @@ function rankFor(){
 function finish(){
   G.phase="result";G.phaseT=0;$("#controls").hidden=true;
   const rank=rankFor();
-  G.result={game:"SOLD! Auction House Meltdown",version:3.3,lotsSold:G.sold,
+  G.total=ledgerTotal(G.sales);G.best=ledgerBest(G.sales);G.sold=G.sales.length;
+  G.result={game:"SOLD! Auction House Meltdown",version:3.4,lotsSold:G.sold,sales:G.sales,
     totalHammerPrice:G.total,bestSale:G.best,knockdowns:G.knock,gavelThrows:G.throws,
     timeSeconds:Math.round(G.time),rank,chain:"GIWA Sepolia",chainId:91342};
   $("#rankText").textContent=rank;
@@ -315,6 +330,7 @@ function finish(){
     '<div class="stat">Knockdowns<b>'+G.knock+'</b></div>'+
     '<div class="stat">Gavel throws<b>'+G.throws+'</b></div>'+
     '<div class="stat">Most absurd sale<b>'+money(G.best)+'</b></div>'+
+    G.sales.map(sale=>'<div class="stat">'+sale.name+'<b>'+money(sale.price)+'</b></div>').join("")+
     '<div class="stat">Time<b>'+Math.round(G.time)+'s</b></div>';
   $("#resultOverlay").hidden=false;
   burst(W/2,H*.3,90,"money");sfx.cheer();
@@ -369,7 +385,8 @@ function update(dt){
   }
   if(G.phase==="riot"){
     G.riotTime-=dt;updateCounter();
-    if(G.knock>=16||G.riotTime<=0)startBoss();
+    const sinceUnlock=G.throwUnlockAt===null?0:G.time-G.throwUnlockAt;
+    if(bossGateOpen(G.knock,G.throws,sinceUnlock,!!G.thrown,G.riotTime))startBoss();
   }
   if(G.phase==="bossDown"&&G.phaseT>1.5)startStatue();
   if(G.phase==="topple"){
@@ -980,20 +997,28 @@ function draw(){
   drawTiers();
   drawDebris();
   const sorted=[...G.bidders].sort((a,b)=>a.row-b.row);
-  if(["boss","bossDown","statue","topple","result"].includes(G.phase)){
-    // dark curtain backdrop: crowd fully hidden, boss/statue in the spotlight
-    const cg2=ctx.createLinearGradient(0,H*.04,0,H*.70);
-    cg2.addColorStop(0,"rgba(18,4,14,.96)");cg2.addColorStop(.75,"rgba(34,7,22,.94)");cg2.addColorStop(1,"rgba(34,7,22,0)");
-    ctx.fillStyle=cg2;ctx.fillRect(0,H*.04,W,H*.66);
-    ctx.strokeStyle="rgba(127,16,32,.55)";ctx.lineWidth=Math.max(10,W*.02);
-    for(let i=0;i<9;i++){const fx=W*(.06+i*.11);
-      ctx.beginPath();ctx.moveTo(fx,H*.04);
-      ctx.quadraticCurveTo(fx+W*.025,H*.36,fx,H*.68);ctx.stroke();}
+  for(const b of sorted)drawPerson(b);
+  if(curtainAlpha(G.phase)===1){
+    // FULLY OPAQUE curtain, drawn after room + crowd: no balcony/clock ghosts.
+    ctx.save();ctx.globalAlpha=1;
+    ctx.fillStyle="#220716";ctx.fillRect(-40,-40,W+80,H+80);
+    for(let i=0;i<14;i++){
+      const fx=W*(i/13);
+      ctx.fillStyle=i%2?"#2e0a1e":"#1a0512";
+      ctx.beginPath();ctx.moveTo(fx-W*.045,0);
+      ctx.quadraticCurveTo(fx+W*.02,H*.5,fx-W*.045,H);
+      ctx.lineTo(fx+W*.045,H);
+      ctx.quadraticCurveTo(fx+W*.07,H*.5,fx+W*.045,0);
+      ctx.closePath();ctx.fill();
+    }
+    ctx.fillStyle="#3d2013";ctx.fillRect(-40,H*.82,W+80,H*.18+40); // opaque stage floor
+    ctx.fillStyle="#8e1224";
+    ctx.beginPath();ctx.moveTo(W*.30,H*.82);ctx.lineTo(W*.70,H*.82);
+    ctx.lineTo(W*.92,H);ctx.lineTo(W*.08,H);ctx.closePath();ctx.fill();
     const sg2=ctx.createRadialGradient(W/2,H*.40,10,W/2,H*.40,W*.42);
     sg2.addColorStop(0,"rgba(255,240,190,.34)");sg2.addColorStop(1,"rgba(255,240,190,0)");
-    ctx.fillStyle=sg2;ctx.fillRect(0,0,W,H*.72);
-  }else{
-    for(const b of sorted)drawPerson(b);
+    ctx.fillStyle=sg2;ctx.fillRect(0,0,W,H); // light over the opaque curtain only
+    ctx.restore();ctx.globalAlpha=1;
   }
   drawStatue();
   drawBoss();
