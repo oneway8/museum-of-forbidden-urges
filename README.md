@@ -6,12 +6,12 @@ Play: https://oneway8.github.io/museum-of-forbidden-urges/
 
 ## How to play
 
-You are the auctioneer. Your desk and a huge gavel fill the bottom of the screen; 24 rich bidders face you across the hall.
+You are the auctioneer. Your desk and a huge gavel fill the bottom of the screen; 40 rich bidders face you across the hall.
 
 1. **Pump the price** — tap the screen, tap RAISE!, or press Space. Paddles fly up, bidders shout numbers, the price rockets.
 2. **Slam SOLD!** — big red button or Enter. Giant typography, screen shake, money rain. The lots are garbage: invisible socks, a haunted toaster, the CEO's chair, one (1) cloud, a single left shoe, the moon (slightly used).
-3. **Start a riot** — overprice too hard (or sell 5 lots) and the room stands up angry. The camera stands with you, the desk slides away, and now you tap bidders directly: gavel lunges, bodies fly, hats and money burst.
-4. **Gavel Awakened** — 10 knockdowns unlocks the throw: tap far bidders to hurl a spinning gavel.
+3. **Start a riot — and fight while moving** — overprice too hard (or sell 5 lots) and the room stands up angry. You stand up too: move with the virtual joystick (or WASD / arrows) as the camera scrolls through the hall, SWING (button / Space) at the highlighted bidder in range, and DASH (double-tap the joystick / Shift) through the crowd. Angry bidders chase you and grab you — mash SWING to break free, or lose a heart and 5 seconds.
+4. **Gavel Awakened** — 10 knockdowns unlocks the throw: hit THROW! (or long-press SWING) to hurl a spinning gavel at a far bidder. The boss arrives at 16 knockdowns.
 5. **Boss + finale** — the richest bidder climbs onto your desk, face filling the screen; mash him off. Then topple the founder's golden statue in slow motion.
 
 Result screen: lots sold, total hammer price, knockdowns, gavel throws, time, and a rank from Aspiring Nuisance to Legend of Bad Decisions. Copy the bragging text and share it.
