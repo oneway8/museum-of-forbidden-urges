@@ -1,49 +1,25 @@
-# Museum of Forbidden Urges — on GIWA
+# SOLD! — Auction House Meltdown on GIWA
 
-**Things You Always Wanted To Do.** A single-file, mobile-first web game museum of completely pointless, deeply satisfying forbidden urges. All text, art, and code are original. No external assets, no CDN dependencies — `index.html` works on GitHub Pages and straight from your local disk.
+A crazy first-person auction game from the **Museum of Forbidden Urges**. Single file, no external assets, no CDN — `index.html` works on GitHub Pages and straight from your local disk. All text, art, and code are original.
 
-## The exhibits
+Play: https://oneway8.github.io/museum-of-forbidden-urges/
 
-1. **SOLD! Auction House Meltdown** — You're the auctioneer selling absurd lots (invisible socks, a haunted toaster, one (1) cloud). Raise Bid / +$1M / SOLD! / Throw Gavel. Fill the riot meter and the bidders go feral: tap them down, then topple the founder's golden statue.
-2. **Air Horn at the Opera** — Honk any time during a solemn aria. Perfect interruptions on the high-note cue, an audience-fury meter, ushers charging in, and a final boss: The Soprano, whose high notes shake the hall.
-3. **Press Every Elevator Button & Run** — Light up floors 1–20 in 15 seconds before a resident catches you.
-4. **Cat vs. The Wedding Cake** — Swipe all 18 decorations (flowers, cherries, champagne, the topper) off the table, then collapse the cake itself.
-5. **Microwave Fish in the Office** — Keep adding 30 seconds of mackerel. The smell evacuates the building floor by floor until the boss comes down personally.
+## How to play
 
-Every exhibit gives a stamp and a result card. Your total chaos score counts only your **best run per exhibit** — retries replace a score only if they beat it, so there's no score farming. Finish exhibits to earn a rank (Aspiring Nuisance → Legend of Bad Decisions) and build your copyable bragging text at the bottom of the page.
+You are the auctioneer. Your desk and a huge gavel fill the bottom of the screen; 24 rich bidders face you across the hall.
 
-Features: synthesized WebAudio sounds (gavel knocks, air horn, pops, meows, microwave beeps — no audio files), vibration on supported phones, keyboard controls (R / M / T / Enter for the auction, Space to honk), screen shake and particles, and `prefers-reduced-motion` support. Everything is playable **without a wallet**.
+1. **Pump the price** — tap the screen, tap RAISE!, or press Space. Paddles fly up, bidders shout numbers, the price rockets.
+2. **Slam SOLD!** — big red button or Enter. Giant typography, screen shake, money rain. The lots are garbage: invisible socks, a haunted toaster, the CEO's chair, one (1) cloud, a single left shoe, the moon (slightly used).
+3. **Start a riot** — overprice too hard (or sell 5 lots) and the room stands up angry. The camera stands with you, the desk slides away, and now you tap bidders directly: gavel lunges, bodies fly, hats and money burst.
+4. **Gavel Awakened** — 10 knockdowns unlocks the throw: tap far bidders to hurl a spinning gavel.
+5. **Boss + finale** — the richest bidder climbs onto your desk, face filling the screen; mash him off. Then topple the founder's golden statue in slow motion.
 
-## GIWA Sepolia integration (optional)
+Result screen: lots sold, total hammer price, knockdowns, gavel throws, time, and a rank from Aspiring Nuisance to Legend of Bad Decisions. Copy the bragging text and share it.
 
-- **Network:** GIWA Sepolia testnet, chain ID **91342** (`0x164ce`)
-- **RPC:** `https://sepolia-rpc.giwa.io`
-- **Explorer:** `https://sepolia-explorer.giwa.io`
-- **Currency:** ETH (testnet)
-- **Faucet:** https://faucet.giwa.io
+## GIWA Sepolia
 
-"Connect wallet & switch to GIWA" uses `window.ethereum`, adds/switches to GIWA Sepolia, and shows your shortened address and test ETH balance. "Record result on GIWA" sends a **0 ETH transaction to yourself** with your score JSON hex-encoded in the data field — only after you click and sign in your own wallet. No keys are stored or requested anywhere in this app.
+Fully playable without a wallet. The small GIWA button (top right) connects a wallet, switches/adds GIWA Sepolia (chain ID 91342, RPC `https://sepolia-rpc.giwa.io`, explorer `https://sepolia-explorer.giwa.io`), and can record your result as a 0 ETH transaction to yourself with the score JSON in the data field. Testnet only — not real money. Need test ETH? https://faucet.giwa.io — never enter a seed phrase or private key anywhere.
 
-> **Testnet disclaimer:** GIWA Sepolia is a test network. Test ETH and on-chain records there have no real-world monetary value. Never enter a seed phrase or private key into any website, including this one (it will never ask).
+## Run locally / deploy
 
-## Run locally
-
-```sh
-cd giwa-bbeoljit-museum
-python3 -m http.server 8000
-# open http://localhost:8000
-```
-
-Or just open `index.html` in a browser — wallet features need an injected wallet (e.g. MetaMask) and work best over `http://localhost` or HTTPS.
-
-## Deploy to GitHub Pages
-
-1. Create a public repository and push `index.html` (and this README) to the default branch root.
-2. In the repo: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`, folder `/ (root)`.
-3. Your game will be live at `https://<username>.github.io/<repo>/`.
-
-No build step, no dependencies, nothing to configure.
-
-## Please don't
-
-Do any of this at a real auction house, opera, wedding, elevator, or office kitchen. That's the whole point of the museum.
+Open `index.html` in a browser, or serve the folder (`python3 -m http.server`). For GitHub Pages: push `index.html` + `README.md` to a public repo and enable Pages from the main branch root.
